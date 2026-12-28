@@ -1,7 +1,7 @@
 VECTRICK — PROJECT NOTES
 
 LIVE WEBSITE
-https://victorolise.github.io/VECTRICK/
+https://victorolise.github.io/vectrick/
 
 ABOUT
 VECTRICK is a gaming, technology and creator community built around PLAY • CREATE • CONNECT.

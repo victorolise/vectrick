@@ -989,7 +989,14 @@ function learningFindingLine(code,message,language){
         if(found.length>1)return found[1].index+1;
         if(found.length)return found[0].index+1;
       }
-      if(!pattern){match=message.match(/rule for ([^ ]+) uses !important/i);if(match)pattern=new RegExp(match[1]+"\\s*\\{","i")}
+      if(!pattern){
+        match=message.match(/rule for (.+) uses !important/i);
+        if(match){
+          const special=".*+?^"+String.fromCharCode(36)+"{}()|[]\\\\";
+          const escapedSelector=match[1].split("").map(char=>special.includes(char)?"\\\\"+char:char).join("").replace(/\\s+/g,"\\\\s+");
+          pattern=new RegExp(escapedSelector+"\\\\s*\\\\{","i");
+        }
+      }
     }
     match=message.match(/declaration ['"]([a-z-]+)\s*:/i);
     if(!pattern&&match)pattern=new RegExp("\\b"+match[1]+"\\s*:","i");

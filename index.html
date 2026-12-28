@@ -101,6 +101,47 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .learning-finding-explanation{margin-top:12px;padding:12px;border-radius:9px;background:#102c46;color:#e0f2ff;font-size:13px;line-height:1.6}
 .learning-finding-explanation strong{display:block;margin-bottom:4px;color:#fff}
 
+
+/* Private chat reactions, replies and composer emojis */
+.owner-chat-bubble{position:relative}
+.owner-message-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-message-quote{border-left:3px solid #38bdf8;background:rgba(56,189,248,.09);padding:7px 9px;margin-bottom:9px;border-radius:0 8px 8px 0;display:grid;gap:3px}
+.owner-message-quote strong{font-size:10px;color:#7dd3fc}
+.owner-message-quote span{font-size:11px;color:#d8eaf7;white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-message-tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px}
+.owner-message-tools>button{border:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.06);color:#cbd5e1;border-radius:7px;padding:4px 8px;font-size:10px}
+.owner-message-tools>button:hover{border-color:#38bdf8;color:#fff}
+.owner-reaction-list{display:flex;gap:4px;flex-wrap:wrap}
+.owner-reaction{border:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.05);color:#e2e8f0;border-radius:999px;padding:3px 7px;font-size:11px;min-height:25px}
+.owner-reaction.selected{border-color:#2dd4bf;background:rgba(45,212,191,.17);color:#99f6e4}
+.owner-chat-compose{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.owner-chat-compose textarea{width:100%}
+.owner-compose-emojis{display:flex;gap:6px;flex-wrap:wrap}
+.owner-compose-emojis button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:8px;padding:5px 8px;font-size:17px}
+.owner-compose-emojis button:hover{background:rgba(45,212,191,.14);border-color:#2dd4bf}
+.owner-reply-preview{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.08);border-radius:9px}
+.owner-reply-preview[hidden]{display:none}
+.owner-reply-preview strong{font-size:10px;color:#7dd3fc}
+.owner-reply-preview p{font-size:11px;color:#d8eaf7;margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-reply-preview>button{border:0;background:transparent;color:#bae6fd;font-size:20px;padding:2px 7px}
+/* Give the founder dashboard its own teal-and-gold control-room palette */
+#page-owner{--owner-teal:#2dd4bf;--owner-sky:#38bdf8;--owner-gold:#fbbf24}
+#page-owner .eyebrow{color:#5eead4}
+#page-owner .gradient{background:linear-gradient(90deg,#5eead4,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+#page-owner .admin-stat{border-color:rgba(45,212,191,.28);background:linear-gradient(145deg,rgba(13,68,72,.72),rgba(17,24,39,.96));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+#page-owner .admin-stat:nth-child(2){border-color:rgba(56,189,248,.35);background:linear-gradient(145deg,rgba(18,57,91,.72),rgba(17,24,39,.96))}
+#page-owner .admin-stat:nth-child(3){border-color:rgba(251,191,36,.3);background:linear-gradient(145deg,rgba(82,57,18,.68),rgba(17,24,39,.96))}
+#page-owner .admin-stat:nth-child(4){border-color:rgba(244,114,182,.28);background:linear-gradient(145deg,rgba(77,35,67,.65),rgba(17,24,39,.96))}
+#page-owner .admin-stat strong{color:#99f6e4}
+#page-owner .admin-stat:nth-child(2) strong{color:#7dd3fc}
+#page-owner .admin-stat:nth-child(3) strong{color:#fde68a}
+#page-owner .admin-stat:nth-child(4) strong{color:#f9a8d4}
+#page-owner .panel{border-color:rgba(45,212,191,.18);background:linear-gradient(145deg,rgba(16,35,43,.96),rgba(15,18,31,.98))}
+#page-owner .admin-warning{border-color:rgba(251,191,36,.42);background:rgba(251,191,36,.09);color:#fde68a}
+#page-owner .primary-btn{background:linear-gradient(100deg,#0f9f91,#2563a6);border-color:rgba(94,234,212,.35)}
+#page-owner .owner-conversation-item{border-color:rgba(45,212,191,.22);background:rgba(45,212,191,.045)}
+#page-owner .owner-conversation-item:hover{border-color:#2dd4bf}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">
@@ -420,7 +461,7 @@ h1 {
   <div class="notice">No products are being sold yet. Payments and seller accounts will only be added after the platform has secure systems and the required adult guidance.</div>
 </section>
 
-<section class="page" id="page-owner">
+<section class="page owner-dashboard-page" id="page-owner">
   <div class="eyebrow">VECTRICK CONTROL ROOM</div><h1>Owner <span class="gradient">dashboard.</span></h1><p class="muted">Founder tools for community activity, reports and member moderation.</p>
   <div class="admin-warning"><strong>Founder-only area.</strong> Report and warning records are private moderation data. Keep founder-only database access policies enabled and review them during every security check.</div>
   <div class="admin-grid">
@@ -601,27 +642,101 @@ async function loadOwnerConversations(){
   }).join("");
   list.querySelectorAll("[data-owner-chat-id]").forEach(b=>b.addEventListener("click",()=>openOwnerChat(b.dataset.ownerChatId)));
 }
-function ownerMessageBubbles(messages,otherName){
+const OWNER_CHAT_EMOJIS=["👍","❤️","😂","😮","😢","🙌"];
+let ownerReplyDraft=null;
+async function loadOwnerMessageReactions(messages){
+  if(!messages.length)return [];
+  const {data,error}=await supabaseClient.from("owner_message_reactions").select("id,message_id,user_id,emoji").in("message_id",messages.map(m=>m.id));
+  if(error){console.warn("Private chat reactions could not be loaded",error);return []}
+  return data||[];
+}
+function ownerReplyPreviewHTML(conversationId){
+  const reply=ownerReplyDraft?.conversationId===conversationId?ownerReplyDraft:null;
+  if(!reply)return '<div class="owner-reply-preview" id="ownerReplyPreview" hidden></div>';
+  const label=reply.senderId===currentUser.id?"You":(isFounderAccount?"Member":"Founder");
+  return '<div class="owner-reply-preview" id="ownerReplyPreview"><div><strong>Replying to '+label+'</strong><p>'+escapeHTML(reply.body)+'</p></div><button type="button" data-owner-cancel-reply aria-label="Cancel reply">×</button></div>';
+}
+function ownerEmojiBarHTML(){
+  return '<div class="owner-compose-emojis" aria-label="Add an emoji">'+OWNER_CHAT_EMOJIS.map(emoji=>'<button type="button" data-compose-emoji="'+emoji+'" aria-label="Insert '+emoji+'">'+emoji+'</button>').join("")+'</div>';
+}
+function ownerMessageBubbles(messages,otherName,reactions=[],view="owner",canReply=true){
   if(!messages.length)return '<div class="empty">No messages yet.</div>';
-  return messages.map(m=>'<div class="owner-chat-bubble'+(m.sender_id===currentUser.id?' mine':'')+'">'+escapeHTML(m.body)+'<small>'+(m.sender_id===currentUser.id?'You':escapeHTML(otherName))+' · '+escapeHTML(timeAgo(m.created_at))+'</small></div>').join("");
+  return messages.map(m=>{
+    const mine=m.sender_id===currentUser.id;
+    const messageReactions=reactions.filter(r=>r.message_id===m.id);
+    const reactionButtons=OWNER_CHAT_EMOJIS.map(emoji=>{
+      const matching=messageReactions.filter(r=>r.emoji===emoji);
+      const selected=matching.some(r=>r.user_id===currentUser.id);
+      return '<button type="button" class="owner-reaction'+(selected?' selected':'')+'" data-owner-react="'+escapeHTML(m.id)+'" data-emoji="'+emoji+'" aria-label="React '+emoji+' to message">'+emoji+(matching.length?' '+matching.length:'')+'</button>';
+    }).join("");
+    const replyQuote=m.reply_to_body?'<div class="owner-message-quote"><strong>↪ '+escapeHTML(m.reply_to_sender_id===currentUser.id?"You":(view==="owner"?"Member":"Founder"))+'</strong><span>'+escapeHTML(m.reply_to_body)+'</span></div>':'';
+    const tools=canReply?'<div class="owner-message-tools"><button type="button" data-owner-reply="'+escapeHTML(m.id)+'" data-reply-body="'+escapeHTML(m.body)+'" data-reply-sender="'+escapeHTML(m.sender_id)+'">↩ Reply</button><div class="owner-reaction-list">'+reactionButtons+'</div></div>':'';
+    return '<article class="owner-chat-bubble'+(mine?' mine':'')+'" data-owner-message="'+escapeHTML(m.id)+'">'+replyQuote+'<div class="owner-message-body">'+escapeHTML(m.body)+'</div><small>'+(mine?'You':escapeHTML(otherName))+' · '+escapeHTML(timeAgo(m.created_at))+'</small>'+tools+'</article>';
+  }).join("");
+}
+function renderOwnerReplyPreview(conversationId){
+  const preview=$("ownerReplyPreview");
+  if(preview)preview.outerHTML=ownerReplyPreviewHTML(conversationId);
+}
+function setOwnerReplyTarget(conversationId,body,senderId){
+  ownerReplyDraft={conversationId,body,senderId};
+  renderOwnerReplyPreview(conversationId);
+  const input=$(isFounderAccount?"ownerChatInput":"memberOwnerChatInput");
+  input?.focus();
+}
+function insertOwnerComposeEmoji(input,emoji){
+  if(!input)return;
+  const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+  if(typeof input.setRangeText==="function")input.setRangeText(emoji,start,end,"end");
+  else input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
+  input.focus();
+}
+function wireOwnerChatInteractions(panel,view,conversationId){
+  const messages=panel.querySelector(".owner-chat-messages");
+  if(messages)messages.addEventListener("click",async event=>{
+    const reaction=event.target.closest("[data-owner-react]");
+    if(reaction){await toggleOwnerMessageReaction(reaction.dataset.ownerReact,reaction.dataset.emoji,view,conversationId);return}
+    const reply=event.target.closest("[data-owner-reply]");
+    if(reply)setOwnerReplyTarget(conversationId,reply.dataset.replyBody,reply.dataset.replySender);
+  });
+  panel.querySelectorAll("[data-compose-emoji]").forEach(button=>button.addEventListener("click",()=>insertOwnerComposeEmoji($(view==="owner"?"ownerChatInput":"memberOwnerChatInput"),button.dataset.composeEmoji)));
+  panel.querySelector("[data-owner-cancel-reply]")?.addEventListener("click",()=>{ownerReplyDraft=null;renderOwnerReplyPreview(conversationId)});
+}
+async function toggleOwnerMessageReaction(messageId,emoji,view,conversationId){
+  if(!currentUser||!OWNER_CHAT_EMOJIS.includes(emoji))return;
+  try{
+    const {data:existing,error:lookupError}=await supabaseClient.from("owner_message_reactions").select("id").eq("message_id",messageId).eq("user_id",currentUser.id).eq("emoji",emoji).maybeSingle();
+    if(lookupError)throw lookupError;
+    if(existing){
+      const {error}=await supabaseClient.from("owner_message_reactions").delete().eq("id",existing.id);
+      if(error)throw error;
+    }else{
+      const {error}=await supabaseClient.from("owner_message_reactions").insert({message_id:messageId,user_id:currentUser.id,emoji});
+      if(error)throw error;
+    }
+    if(view==="owner")await openOwnerChat(conversationId);else await loadMemberOwnerChat();
+  }catch(error){console.error("Private chat reaction failed",error);toast("Could not update that reaction. Please try again.")}
 }
 async function openOwnerChat(conversationId){
   if(!currentUser||!isFounderAccount)return;
   activeOwnerConversationId=conversationId;
+  if(ownerReplyDraft&&ownerReplyDraft.conversationId!==conversationId)ownerReplyDraft=null;
   const draft=$("ownerChatInput")?.value||"";
   const panel=$("ownerChatPanel");if(!panel)return;panel.innerHTML='<div class="empty">Loading conversation...</div>';
   const {data:c,error}=await supabaseClient.from("owner_conversations").select("id,member_id,is_open").eq("id",conversationId).maybeSingle();
   if(error||!c){panel.innerHTML='<div class="empty">Could not open this conversation.</div>';return}
   const [pr,mr]=await Promise.all([
     supabaseClient.from("profiles").select("display_name,username").eq("id",c.member_id).maybeSingle(),
-    supabaseClient.from("owner_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",c.id).order("created_at",{ascending:true})
+    supabaseClient.from("owner_messages").select("id,sender_id,body,created_at,read_at,reply_to_body,reply_to_sender_id").eq("conversation_id",c.id).order("created_at",{ascending:true})
   ]);
   if(mr.error){panel.innerHTML='<div class="empty">Could not load messages. Please try again.</div>';return}
   const p=pr.data,name=p?.display_name||p?.username||"VECTRICK member",messages=mr.data||[],unread=messages.filter(m=>m.sender_id===c.member_id&&!m.read_at).map(m=>m.id);
+  const reactions=await loadOwnerMessageReactions(messages);
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
-  panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>'+escapeHTML(name)+'</strong><div class="muted" style="font-size:11px">'+escapeHTML(p?.username?'@'+p.username:'Private member conversation')+' · '+(c.is_open?'Open':'Closed')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(messages,name)+'</div>'+(c.is_open?'<div class="owner-chat-compose"><textarea class="field" id="ownerChatInput" maxlength="2000" placeholder="Write a private message..."></textarea><button class="btn" id="ownerChatSend" type="button">Send</button></div>':'<p class="muted">This conversation is closed. The member can no longer reply.</p>')+'</div>';
+  panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>'+escapeHTML(name)+'</strong><div class="muted" style="font-size:11px">'+escapeHTML(p?.username?'@'+p.username:'Private member conversation')+' · '+(c.is_open?'Open':'Closed')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(messages,name,reactions,"owner",c.is_open)+'</div>'+(c.is_open?'<div class="owner-chat-compose">'+ownerReplyPreviewHTML(c.id)+ownerEmojiBarHTML()+'<textarea class="field" id="ownerChatInput" maxlength="2000" placeholder="Write a private message..."></textarea><button class="btn" id="ownerChatSend" type="button">Send</button></div>':'<p class="muted">This conversation is closed. The member can no longer reply.</p>')+'</div>';
   const draftInput=$("ownerChatInput");if(draftInput)draftInput.value=draft;
   const send=$("ownerChatSend");if(send)send.addEventListener("click",()=>sendOwnerMessage(c.id,"ownerChatInput","ownerChatSend","owner"));
+  wireOwnerChatInteractions(panel,"owner",c.id);
   await loadOwnerConversations();
 }
 async function startOwnerConversation(memberId){
@@ -644,30 +759,37 @@ async function sendOwnerMessage(conversationId,inputId,buttonId,view){
   if(!currentUser||(view==="owner"&&!isFounderAccount)||(view==="member"&&(!memberOwnerConversation||memberOwnerConversation.id!==conversationId)))return;
   const input=$(inputId),button=$(buttonId),body=input?.value.trim()||"";
   if(!body||body.length>2000){toast("Write a message between 1 and 2,000 characters.");return}
+  const reply=ownerReplyDraft?.conversationId===conversationId?ownerReplyDraft:null;
   if(button){button.disabled=true;button.textContent="Sending..."}
-  const {error}=await supabaseClient.from("owner_messages").insert({conversation_id:conversationId,sender_id:currentUser.id,body});
+  const message={conversation_id:conversationId,sender_id:currentUser.id,body};
+  if(reply){message.reply_to_body=reply.body;message.reply_to_sender_id=reply.senderId}
+  const {error}=await supabaseClient.from("owner_messages").insert(message);
   if(error){console.error(error);toast("Message could not be sent. "+error.message);if(button){button.disabled=false;button.textContent=view==="owner"?"Send":"Reply"}return}
   if(input)input.value="";
+  if(reply)ownerReplyDraft=null;
   if(view==="owner")await openOwnerChat(conversationId);else await loadMemberOwnerChat();
 }
 async function loadMemberOwnerChat(){
   const panel=$("memberOwnerChatPanel");if(!panel||!currentUser||isFounderAccount)return;
   if(!memberOwnerConversation){panel.innerHTML='<div class="empty">You do not have a private owner conversation.</div>';panel.dataset.messageSignature="";return}
   const c=memberOwnerConversation,userId=currentUser.id;
+  if(ownerReplyDraft&&ownerReplyDraft.conversationId!==c.id)ownerReplyDraft=null;
   if(panel.dataset.conversationId!==c.id){panel.dataset.conversationId=c.id;panel.dataset.messageSignature=""}
   if(!panel.dataset.messageSignature)panel.innerHTML='<div class="empty">Loading your private conversation...</div>';
-  const {data,error}=await supabaseClient.from("owner_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",c.id).order("created_at",{ascending:true});
+  const {data,error}=await supabaseClient.from("owner_messages").select("id,sender_id,body,created_at,read_at,reply_to_body,reply_to_sender_id").eq("conversation_id",c.id).order("created_at",{ascending:true});
   if(error){console.error(error);if(!panel.dataset.messageSignature)panel.innerHTML='<div class="empty">Could not load your private messages. Please refresh.</div>';return}
   if(currentUser?.id!==userId||memberOwnerConversation?.id!==c.id)return;
   const rows=data||[],unread=rows.filter(m=>m.sender_id!==userId&&!m.read_at).map(m=>m.id);
+  const reactions=await loadOwnerMessageReactions(rows);
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
-  const signature=c.id+"|"+c.is_open+"|"+rows.map(m=>m.id).join(",");
+  const signature=c.id+"|"+c.is_open+"|"+rows.map(m=>m.id).join(",")+"|"+reactions.map(r=>r.id).sort().join(",");
   if(panel.dataset.messageSignature===signature)return;
   const draft=$("memberOwnerChatInput")?.value||"";
-  panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>VECTRICK Founder</strong><div class="muted" style="font-size:11px">'+(c.is_open?'You can reply to this private conversation.':'This conversation is closed.')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(rows,"VECTRICK Founder")+'</div>'+(c.is_open?'<div class="owner-chat-compose"><textarea class="field" id="memberOwnerChatInput" maxlength="2000" placeholder="Write your reply..."></textarea><button class="btn" id="memberOwnerChatSend" type="button">Reply</button></div>':'<p class="muted">You can read this conversation, but replies are disabled.</p>')+'<p class="muted" style="font-size:11px;margin-top:10px">Keep personal details such as your home address, phone number, passwords and school information private.</p></div>';
+  panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>VECTRICK Founder</strong><div class="muted" style="font-size:11px">'+(c.is_open?'You can reply to this private conversation.':'This conversation is closed.')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(rows,"VECTRICK Founder",reactions,"member",c.is_open)+'</div>'+(c.is_open?'<div class="owner-chat-compose">'+ownerReplyPreviewHTML(c.id)+ownerEmojiBarHTML()+'<textarea class="field" id="memberOwnerChatInput" maxlength="2000" placeholder="Write your reply..."></textarea><button class="btn" id="memberOwnerChatSend" type="button">Reply</button></div>':'<p class="muted">You can read this conversation, but replies are disabled.</p>')+'<p class="muted" style="font-size:11px;margin-top:10px">Keep personal details such as your home address, phone number, passwords and school information private.</p></div>';
   panel.dataset.messageSignature=signature;
   const draftInput=$("memberOwnerChatInput");if(draftInput)draftInput.value=draft;
   const send=$("memberOwnerChatSend");if(send)send.addEventListener("click",()=>sendOwnerMessage(c.id,"memberOwnerChatInput","memberOwnerChatSend","member"));
+  wireOwnerChatInteractions(panel,"member",c.id);
 }
 
 async function loadOwnerStats(){

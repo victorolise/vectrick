@@ -1213,6 +1213,11 @@ function checkLearningCode(){
     const declarationPattern=/\b(?:let|const|var|function|class|catch)\s+([A-Za-z_$][\w$]*)/g;
     let match;
     while((match=declarationPattern.exec(plain)))declared.add(match[1]);
+    const destructuringPattern=/\\b(?:let|const|var)\\s*([\\[{])([\\s\\S]*?)[\\]}]\\s*=/g;
+    while((match=destructuringPattern.exec(plain))){
+      const names=match[2].match(/[A-Za-z_$][\\w$]*/g)||[];
+      for(const name of names)declared.add(name);
+    }
     const parameterPatterns=[/\bfunction(?:\s+[A-Za-z_$][\w$]*)?\s*\(([^)]*)\)/g,/\(([^()]*)\)\s*=>/g];
     for(const pattern of parameterPatterns){
       while((match=pattern.exec(plain))){
@@ -1222,7 +1227,7 @@ function checkLearningCode(){
     }
     const singleArrow=/\b([A-Za-z_$][\w$]*)\s*=>/g;
     while((match=singleArrow.exec(plain)))declared.add(match[1]);
-    const globals=new Set(("AggregateError Array ArrayBuffer Atomics BigInt Boolean Date Error EvalError FinalizationRegistry Float32Array Float64Array Infinity Intl JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String Symbol SyntaxError TypeError URIError WeakMap WeakRef WeakSet WebAssembly arguments alert atob btoa clearInterval clearTimeout console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape fetch history isFinite isNaN localStorage location name navigator parseFloat parseInt performance print prompt requestAnimationFrame screen setInterval setTimeout structuredClone undefined DOMParser CSS CSSStyleSheet HTMLElement HTMLAnchorElement HTMLButtonElement HTMLDivElement HTMLImageElement HTMLInputElement HTMLParagraphElement HTMLTextAreaElement Element Node Event CustomEvent MutationObserver FormData File Blob FileReader Image Option Audio getComputedStyle addEventListener removeEventListener matchMedia queueMicrotask AbortController Headers Request Response unescape URL URLSearchParams window globalThis self").split(" "));
+    const globals=new Set(("AggregateError Array ArrayBuffer Atomics BigInt Boolean Date Error EvalError FinalizationRegistry Float32Array Float64Array Infinity Intl JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String Symbol SyntaxError TypeError URIError WeakMap WeakRef WeakSet WebAssembly arguments alert atob btoa clearInterval clearTimeout console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape fetch history isFinite isNaN localStorage location name navigator parseFloat parseInt performance print prompt requestAnimationFrame screen setInterval setTimeout structuredClone undefined DOMParser CSS CSSRule CSSStyleSheet HTMLElement HTMLAnchorElement HTMLButtonElement HTMLDivElement HTMLImageElement HTMLInputElement HTMLParagraphElement HTMLTextAreaElement HTMLFormElement HTMLSelectElement HTMLCanvasElement HTMLVideoElement HTMLAudioElement Element Node Text Document Window Storage Event CustomEvent MouseEvent KeyboardEvent PointerEvent FocusEvent InputEvent SubmitEvent MessageEvent ErrorEvent ProgressEvent DOMException MutationObserver IntersectionObserver ResizeObserver PerformanceObserver FormData File Blob FileReader Image Option Audio getComputedStyle addEventListener removeEventListener matchMedia queueMicrotask AbortController AbortSignal Headers Request Response XMLHttpRequest WebSocket Worker SharedWorker BroadcastChannel MessageChannel MessagePort TextEncoder TextDecoder URLPattern customElements ShadowRoot localStorage sessionStorage indexedDB getSelection requestIdleCallback cancelIdleCallback cancelAnimationFrame requestAnimationFrame unescape URL URLSearchParams window globalThis self top parent frames opener visualViewport").split(" "));
     const keywords=new Set(("as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof var void while with yield").split(" "));
     const possible=[];
     const possiblePositions={};

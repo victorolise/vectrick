@@ -1060,7 +1060,7 @@ function renderLearningFindingHelp(findings,language){
   panel.style.display="block";
   const heading=document.createElement("p");
   heading.className="learning-finding-help-title";
-  heading.textContent="Tap a note to understand it and see how to fix it:";
+  heading.textContent=findings.length>5?"Showing the first 5 of "+findings.length+" notes. Fix these, then check again. Tap a note for help:":"Tap a note to understand it and see how to fix it:";
   panel.appendChild(heading);
   const list=document.createElement("div");
   list.className="learning-finding-list";

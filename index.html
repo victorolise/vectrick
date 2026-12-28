@@ -252,6 +252,58 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   .nav button .ico{width:28px;height:28px;flex:0 0 28px}
 }
 
+
+/* Home dashboard: mature, restrained palette */
+#page-home .hero{
+  border:1px solid rgba(148,163,184,.16);
+  background:linear-gradient(125deg,#171528 0%,#151a2c 58%,#111b29 100%);
+  box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)
+}
+#page-home .hero:after{
+  border-color:rgba(167,139,250,.09);
+  box-shadow:0 0 0 22px rgba(167,139,250,.018),0 0 0 48px rgba(167,139,250,.012)
+}
+#page-home .hero .eyebrow{color:#b8b2d2;text-shadow:none}
+#page-home .hero .gradient{
+  background:linear-gradient(90deg,#d8d2ee,#b9c3dc);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+#page-home .hero .btn{box-shadow:0 4px 14px rgba(0,0,0,.16)}
+#page-home .stat{
+  border:1px solid rgba(148,163,184,.14);
+  background:linear-gradient(145deg,#191a2b,#141a28);
+  box-shadow:inset 0 1px rgba(255,255,255,.025)
+}
+#page-home .stat:nth-child(2),#page-home .stat:nth-child(3){
+  border-color:rgba(148,163,184,.14);
+  background:linear-gradient(145deg,#191a2b,#141a28)
+}
+#page-home .stat strong,#page-home .stat:nth-child(2) strong,#page-home .stat:nth-child(3) strong{color:#c5bddf}
+#page-home .section-head h2{color:#e2dfed}
+#page-home .grid>.tile,
+#page-home .grid>.tile:nth-child(2),
+#page-home .grid>.tile:nth-child(3){
+  border:1px solid rgba(148,163,184,.15);
+  background:linear-gradient(145deg,#191a2b,#141a28);
+  box-shadow:0 7px 20px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.025)
+}
+#page-home .grid>.tile:hover,#page-home .grid>.tile:focus-visible,
+#page-home .grid>.tile:nth-child(2):hover,#page-home .grid>.tile:nth-child(2):focus-visible,
+#page-home .grid>.tile:nth-child(3):hover,#page-home .grid>.tile:nth-child(3):focus-visible{
+  transform:translateY(-2px);
+  border-color:rgba(167,139,250,.42);
+  box-shadow:0 9px 22px rgba(0,0,0,.2),0 0 0 1px rgba(167,139,250,.08);
+  outline:none
+}
+#page-home .grid>.tile .tile-icon,
+#page-home .grid>.tile:nth-child(2) .tile-icon,
+#page-home .grid>.tile:nth-child(3) .tile-icon{
+  background:rgba(167,139,250,.09);
+  border:1px solid rgba(167,139,250,.16);
+  color:#c4b9e4
+}
+#page-home .grid>.tile h3{color:#e8e5f1}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

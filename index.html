@@ -952,46 +952,52 @@ function learningLineNote(code,message,pattern){
 }
 function learningFindingLine(code,message,language){
   let needle=null;
+  let pattern=null;
   if(language==="HTML"){
     let match=message.match(/Unknown HTML element <([a-z0-9-]+)>/i);
-    if(match)needle="<"+match[1];
-    if(!needle&&message.includes("<img>"))needle="<img";
-    if(!needle&&message.includes("<a>"))needle="<a";
+    if(match)pattern=new RegExp("<"+match[1]+"\\b","i");
+    if(!pattern&&message.includes("non-empty src"))pattern=/<img\\b(?![^>]*\\bsrc\\s*=)[^>]*>/i;
+    if(!pattern&&message.includes("alt text"))pattern=/<img\\b(?![^>]*\\balt\\s*=)[^>]*>/i;
+    if(!pattern&&message.includes("<a>"))pattern=/<a\\b(?![^>]*\\bhref\\s*=)[^>]*>/i;
     match=message.match(/Inline event attribute ([a-z0-9_-]+)/i);
-    if(!needle&&match)needle=match[1];
+    if(!pattern&&match)pattern=new RegExp("\\s"+match[1]+"\\s*=","i");
     match=message.match(/id ['"]([^'"]+)['"]/i);
-    if(!needle&&match)needle=match[1];
-    if(!needle&&message.includes("unfinished")){
+    if(!pattern&&match)pattern=new RegExp("\\bid\\s*=\\s*(['"])"+match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+"\\1","i");
+    if(!pattern&&message.includes("unfinished")){
       const lines=code.split("\n");
       for(let i=0;i<lines.length;i++)if(lines[i].includes("<")&&!lines[i].includes(">"))return i+1;
     }
+    if(!pattern&&message.includes("DOCTYPE"))pattern=/<!doctype\\s+html\\b/i;
+    if(!pattern&&message.includes("lang attribute"))pattern=/<html\\b[^>]*>/i;
+    if(!pattern&&message.includes("<title>"))pattern=/<title\\b[^>]*>/i;
+    if(!pattern&&message.includes("button"))pattern=/<button\\b[^>]*>/i;
+    if(!pattern&&message.includes("form field"))pattern=/<(?:input|select|textarea)\\b[^>]*>/i;
+    if(!pattern&&message.includes("new tab"))pattern=/<a\\b[^>]*target\\s*=\\s*(['"])_blank\\1[^>]*>/i;
+    if(!pattern&&message.includes("Heading levels skip")){match=message.match(/to (h[1-6])/i);if(match)pattern=new RegExp("<"+match[1]+"\\b","i")}
   }else if(language==="CSS"){
     let match=message.match(/selector ['"]?([^'"]+)['"]? has no styles/i);
     if(match){
-      const selector=match[1];
-      const selectorPosition=code.indexOf(selector);
-      const openBrace=selectorPosition>=0?code.indexOf("{",selectorPosition+selector.length):-1;
-      const closeBrace=openBrace>=0?code.indexOf("}",openBrace+1):-1;
-      if(openBrace>=0&&closeBrace>openBrace){
-        const block=code.slice(openBrace+1,closeBrace);
-        const declaration=/[A-Za-z-]+\s*:/g.exec(block);
-        if(declaration){
-          const declarationPosition=openBrace+1+declaration.index;
-          return code.slice(0,declarationPosition).split("\n").length;
-        }
-      }
-      needle=selector;
+      const selector=match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&");
+      pattern=new RegExp("(?:^|[}\\n])\\s*"+selector+"\\s*\\{","i");
     }
-    if(!needle){
+    if(!pattern){
       match=message.match(/selector ['"]?([^'"]+)['"]? appears more than once/i);
-      if(!match)match=message.match(/rule for ([^ ]+) uses !important/i);
-      if(match)needle=match[1];
+      if(match)pattern=new RegExp("(?:^|[}\\n])\\s*"+match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+"\\s*\\{","ig");
+      if(!pattern){match=message.match(/rule for ([^ ]+) uses !important/i);if(match)pattern=new RegExp(match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+"\\s*\\{","i")}
     }
-    match=message.match(/declaration ['"]([a-z-]+)\s*:/i);
-    if(!needle&&match)needle=match[1];
+    match=message.match(/declaration ['"]([a-z-]+)\\s*:/i);
+    if(!pattern&&match)pattern=new RegExp("\\b"+match[1]+"\\s*:","i");
     match=message.match(/CSS property ['"]([a-z-]+)['"]/i);
-    if(!needle&&match)needle=match[1];
-    if(!needle&&message.includes("@media"))needle="@media";
+    if(!pattern&&match)pattern=new RegExp("\\b"+match[1]+"\\s*:","i");
+    if(!pattern&&message.includes("@media"))pattern=/@media\\b/i;
+  }
+  if(pattern){
+    const flags=pattern.flags;
+    const matches=[...code.matchAll(new RegExp(pattern.source,flags.includes("g")?flags:flags+"g"))];
+    if(matches.length){
+      const match=message.includes("appears more than once")?matches[1]||matches[0]:matches[0];
+      return code.slice(0,match.index).split("\n").length;
+    }
   }
   if(!needle)return null;
   const position=code.toLowerCase().indexOf(needle.toLowerCase());

@@ -962,9 +962,9 @@ function learningFindingLine(code,message,language){
     if(!pattern&&match)pattern=new RegExp("\\s"+match[1]+"\\s*=","i");
     match=message.match(/id ['"]([^'"]+)['"]/i);
     if(!pattern&&match){
-      const idMatches=[...code.matchAll(/\\bid\\s*=\\s*(['"]?)([^\\s'">]+)\\1/gi)].filter(item=>item[2]===match[1]);
+      const idMatches=[...code.matchAll(/\bid\s*=\s*(['"]?)([^\s'">]+)\1/gi)].filter(item=>item[2]===match[1]);
       const duplicate=idMatches[1]||idMatches[0];
-      if(duplicate)return code.slice(0,duplicate.index).split("\\n").length;
+      if(duplicate)return code.slice(0,duplicate.index).split("\n").length;
     }
     if(!pattern&&message.includes("unfinished")){
       const lines=code.split("\n");

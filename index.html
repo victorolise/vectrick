@@ -951,57 +951,55 @@ function learningLineNote(code,message,pattern){
   return (line?"Line "+line+": ":"")+message;
 }
 function learningFindingLine(code,message,language){
-  let needle=null;
   let pattern=null;
   if(language==="HTML"){
     let match=message.match(/Unknown HTML element <([a-z0-9-]+)>/i);
     if(match)pattern=new RegExp("<"+match[1]+"\\b","i");
-    if(!pattern&&message.includes("non-empty src"))pattern=/<img\\b(?![^>]*\\bsrc\\s*=)[^>]*>/i;
-    if(!pattern&&message.includes("alt text"))pattern=/<img\\b(?![^>]*\\balt\\s*=)[^>]*>/i;
-    if(!pattern&&message.includes("<a>"))pattern=/<a\\b(?![^>]*\\bhref\\s*=)[^>]*>/i;
+    if(!pattern&&message.includes("non-empty src"))pattern=/<img\b(?![^>]*\bsrc\s*=)[^>]*>/i;
+    if(!pattern&&message.includes("alt text"))pattern=/<img\b(?![^>]*\balt\s*=)[^>]*>/i;
+    if(!pattern&&message.includes("<a>"))pattern=/<a\b(?![^>]*\bhref\s*=)[^>]*>/i;
     match=message.match(/Inline event attribute ([a-z0-9_-]+)/i);
     if(!pattern&&match)pattern=new RegExp("\\s"+match[1]+"\\s*=","i");
     match=message.match(/id ['"]([^'"]+)['"]/i);
-    if(!pattern&&match)pattern=new RegExp("\\bid\\s*=\\s*(['"])"+match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+"\\1","i");
+    if(!pattern&&match)pattern=new RegExp("\\bid\\s*=\\s*(['"])"+match[1]+"\\1","i");
     if(!pattern&&message.includes("unfinished")){
       const lines=code.split("\n");
       for(let i=0;i<lines.length;i++)if(lines[i].includes("<")&&!lines[i].includes(">"))return i+1;
     }
-    if(!pattern&&message.includes("DOCTYPE"))pattern=/<!doctype\\s+html\\b/i;
-    if(!pattern&&message.includes("lang attribute"))pattern=/<html\\b[^>]*>/i;
-    if(!pattern&&message.includes("<title>"))pattern=/<title\\b[^>]*>/i;
-    if(!pattern&&message.includes("button"))pattern=/<button\\b[^>]*>/i;
-    if(!pattern&&message.includes("form field"))pattern=/<(?:input|select|textarea)\\b[^>]*>/i;
-    if(!pattern&&message.includes("new tab"))pattern=/<a\\b[^>]*target\\s*=\\s*(['"])_blank\\1[^>]*>/i;
+    if(!pattern&&message.includes("DOCTYPE"))pattern=/<!doctype\s+html\b/i;
+    if(!pattern&&message.includes("lang attribute"))pattern=/<html\b[^>]*>/i;
+    if(!pattern&&message.includes("<title>"))pattern=/<title\b[^>]*>/i;
+    if(!pattern&&message.includes("button"))pattern=/<button\b[^>]*>/i;
+    if(!pattern&&message.includes("form field"))pattern=/<(?:input|select|textarea)\b[^>]*>/i;
+    if(!pattern&&message.includes("new tab"))pattern=/<a\b[^>]*target\s*=\s*(['"])_blank\1[^>]*>/i;
     if(!pattern&&message.includes("Heading levels skip")){match=message.match(/to (h[1-6])/i);if(match)pattern=new RegExp("<"+match[1]+"\\b","i")}
   }else if(language==="CSS"){
     let match=message.match(/selector ['"]?([^'"]+)['"]? has no styles/i);
     if(match){
-      const selector=match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&");
-      pattern=new RegExp("(?:^|[}\\n])\\s*"+selector+"\\s*\\{","i");
+      const selector=match[1];
+      const lines=code.split("\n");
+      const line=lines.findIndex(value=>value.trim().startsWith(selector)&&value.includes("{"));
+      if(line>=0)return line+1;
     }
     if(!pattern){
       match=message.match(/selector ['"]?([^'"]+)['"]? appears more than once/i);
-      if(match)pattern=new RegExp("(?:^|[}\\n])\\s*"+match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+"\\s*\\{","ig");
-      if(!pattern){match=message.match(/rule for ([^ ]+) uses !important/i);if(match)pattern=new RegExp(match[1].replace(/[.*+?^${}()|[\\]\\\\]/g,"\\$&")+"\\s*\\{","i")}
+      if(match){
+        const selector=match[1], lines=code.split("\n");
+        const found=lines.map((value,index)=>({value,index})).filter(item=>item.value.trim().startsWith(selector)&&item.value.includes("{"));
+        if(found.length>1)return found[1].index+1;
+        if(found.length)return found[0].index+1;
+      }
+      if(!pattern){match=message.match(/rule for ([^ ]+) uses !important/i);if(match)pattern=new RegExp(match[1]+"\\s*\\{","i")}
     }
-    match=message.match(/declaration ['"]([a-z-]+)\\s*:/i);
+    match=message.match(/declaration ['"]([a-z-]+)\s*:/i);
     if(!pattern&&match)pattern=new RegExp("\\b"+match[1]+"\\s*:","i");
     match=message.match(/CSS property ['"]([a-z-]+)['"]/i);
     if(!pattern&&match)pattern=new RegExp("\\b"+match[1]+"\\s*:","i");
-    if(!pattern&&message.includes("@media"))pattern=/@media\\b/i;
+    if(!pattern&&message.includes("@media"))pattern=/@media\b/i;
   }
-  if(pattern){
-    const flags=pattern.flags;
-    const matches=[...code.matchAll(new RegExp(pattern.source,flags.includes("g")?flags:flags+"g"))];
-    if(matches.length){
-      const match=message.includes("appears more than once")?matches[1]||matches[0]:matches[0];
-      return code.slice(0,match.index).split("\n").length;
-    }
-  }
-  if(!needle)return null;
-  const position=code.toLowerCase().indexOf(needle.toLowerCase());
-  return position<0?null:code.slice(0,position).split("\n").length;
+  if(!pattern)return null;
+  const match=pattern.exec(code);
+  return match&&match.index!==undefined?code.slice(0,match.index).split("\n").length:null;
 }
 function addLearningFindingLines(code,findings,language){
   return findings.map(message=>{

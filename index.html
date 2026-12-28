@@ -1018,7 +1018,7 @@ function explainLearningFinding(message,language){
     if(lower.includes("new tab"))return "Links with target='_blank' should also include rel='noopener'. This prevents the newly opened page from controlling the page that opened it.";
     if(lower.includes("href"))return "The href attribute tells a link where to go. Add a destination, for example <a href='https://example.com'>Visit</a>.";
     if(lower.includes("doctype"))return "DOCTYPE tells the browser to use modern HTML mode. Put <!DOCTYPE html> at the very beginning of the document.";
-    if(lower.includes("title is empty"))return "The title element is present but has no text. Put a short, meaningful page name between the title tags.";
+    if(lower.includes("<title> is empty"))return "The title element is present but has no text. Put a short, meaningful page name between the title tags.";
     if(lower.includes("title"))return "Add a <title> inside <head>. The title appears in the browser tab.";
     if(lower.includes("lang attribute"))return "The lang attribute tells browsers and assistive technology which language the page uses. For English, use <html lang='en'>.";
     if(lower.includes("unfinished"))return "An HTML tag looks incomplete. Check that its opening tag has a closing angle bracket (>), and check the tag spelling.";

@@ -568,13 +568,17 @@ let ownerStatsInterval=null;
 let memberOwnerConversation=null,ownerConversations=[],ownerMessageInterval=null,activeOwnerConversationId=null;
 function updateOwnerMessageNav(){const nav=document.querySelector('.nav button[data-page="owner-messages"]');if(!nav)return;nav.style.display=!!currentUser&&!isFounderAccount&&!!memberOwnerConversation?"flex":"none"}
 async function loadMemberOwnerConversation(){
-  memberOwnerConversation=null;
-  if(!currentUser||isFounderAccount){updateOwnerMessageNav();return}
-  const {data,error}=await supabaseClient.from("owner_conversations").select("id,member_id,is_open,created_at").eq("member_id",currentUser.id).maybeSingle();
-  if(error)console.warn("Private owner conversation check failed",error);else memberOwnerConversation=data||null;
+  if(!currentUser||isFounderAccount){memberOwnerConversation=null;updateOwnerMessageNav();return}
+  const userId=currentUser.id;
+  const {data,error}=await supabaseClient.from("owner_conversations").select("id,member_id,is_open,created_at").eq("member_id",userId).maybeSingle();
+  if(error){console.warn("Private owner conversation check failed",error);updateOwnerMessageNav();return}
+  if(currentUser?.id!==userId)return;
+  const previousId=memberOwnerConversation?.id||null;
+  memberOwnerConversation=data||null;
+  if(previousId!==memberOwnerConversation?.id){const panel=$("memberOwnerChatPanel");if(panel){panel.dataset.messageSignature="";panel.dataset.conversationId=memberOwnerConversation?.id||""}}
   updateOwnerMessageNav();
   const badge=$("ownerMessageUnread");if(badge)badge.textContent="0";
-  if(memberOwnerConversation){const {count,error:countError}=await supabaseClient.from("owner_messages").select("id",{count:"exact",head:true}).eq("conversation_id",memberOwnerConversation.id).neq("sender_id",currentUser.id).is("read_at",null);if(!countError&&badge)badge.textContent=String(count||0)}
+  if(memberOwnerConversation){const {count,error:countError}=await supabaseClient.from("owner_messages").select("id",{count:"exact",head:true}).eq("conversation_id",memberOwnerConversation.id).neq("sender_id",userId).is("read_at",null);if(!countError&&badge)badge.textContent=String(count||0)}
   if(memberOwnerConversation&&$("page-owner-messages")?.classList.contains("active"))await loadMemberOwnerChat();
 }
 async function loadOwnerConversations(){
@@ -648,13 +652,20 @@ async function sendOwnerMessage(conversationId,inputId,buttonId,view){
 }
 async function loadMemberOwnerChat(){
   const panel=$("memberOwnerChatPanel");if(!panel||!currentUser||isFounderAccount)return;
-  if(!memberOwnerConversation){panel.innerHTML='<div class="empty">You do not have a private owner conversation.</div>';return}
-  const c=memberOwnerConversation,draft=$("memberOwnerChatInput")?.value||"";panel.innerHTML='<div class="empty">Loading your private conversation...</div>';
+  if(!memberOwnerConversation){panel.innerHTML='<div class="empty">You do not have a private owner conversation.</div>';panel.dataset.messageSignature="";return}
+  const c=memberOwnerConversation,userId=currentUser.id;
+  if(panel.dataset.conversationId!==c.id){panel.dataset.conversationId=c.id;panel.dataset.messageSignature=""}
+  if(!panel.dataset.messageSignature)panel.innerHTML='<div class="empty">Loading your private conversation...</div>';
   const {data,error}=await supabaseClient.from("owner_messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",c.id).order("created_at",{ascending:true});
-  if(error){console.error(error);panel.innerHTML='<div class="empty">Could not load your private messages. Please refresh.</div>';return}
-  const rows=data||[],unread=rows.filter(m=>m.sender_id!==currentUser.id&&!m.read_at).map(m=>m.id);
+  if(error){console.error(error);if(!panel.dataset.messageSignature)panel.innerHTML='<div class="empty">Could not load your private messages. Please refresh.</div>';return}
+  if(currentUser?.id!==userId||memberOwnerConversation?.id!==c.id)return;
+  const rows=data||[],unread=rows.filter(m=>m.sender_id!==userId&&!m.read_at).map(m=>m.id);
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
+  const signature=c.id+"|"+c.is_open+"|"+rows.map(m=>m.id).join(",");
+  if(panel.dataset.messageSignature===signature)return;
+  const draft=$("memberOwnerChatInput")?.value||"";
   panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>VECTRICK Founder</strong><div class="muted" style="font-size:11px">'+(c.is_open?'You can reply to this private conversation.':'This conversation is closed.')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(rows,"VECTRICK Founder")+'</div>'+(c.is_open?'<div class="owner-chat-compose"><textarea class="field" id="memberOwnerChatInput" maxlength="2000" placeholder="Write your reply..."></textarea><button class="btn" id="memberOwnerChatSend" type="button">Reply</button></div>':'<p class="muted">You can read this conversation, but replies are disabled.</p>')+'<p class="muted" style="font-size:11px;margin-top:10px">Keep personal details such as your home address, phone number, passwords and school information private.</p></div>';
+  panel.dataset.messageSignature=signature;
   const draftInput=$("memberOwnerChatInput");if(draftInput)draftInput.value=draft;
   const send=$("memberOwnerChatSend");if(send)send.addEventListener("click",()=>sendOwnerMessage(c.id,"memberOwnerChatInput","memberOwnerChatSend","member"));
 }

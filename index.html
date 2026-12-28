@@ -408,6 +408,33 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   }
 }
 
+
+/* Restore the large decorative V watermark in the Home hero */
+#page-home .hero:after{
+  content:"V";
+  position:absolute;
+  right:8%;
+  top:-70px;
+  bottom:auto;
+  width:auto;
+  height:auto;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  font-size:330px;
+  line-height:1;
+  font-weight:900;
+  color:rgba(255,255,255,.055);
+  pointer-events:none;
+}
+@media(max-width:620px){
+  #page-home .hero:after{
+    right:-15px;
+    top:0;
+    font-size:210px;
+  }
+}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

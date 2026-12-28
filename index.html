@@ -1094,10 +1094,12 @@ function checkLearningCode(){
   if(language==="HTML"){
     const doc=new DOMParser().parseFromString(code,"text/html");
     const knownTags=["a","abbr","address","area","article","aside","audio","b","base","blockquote","body","br","button","canvas","caption","cite","code","col","colgroup","data","datalist","dd","del","details","dfn","dialog","div","dl","dt","em","embed","fieldset","figcaption","figure","footer","form","h1","h2","h3","h4","h5","h6","head","header","hr","html","i","iframe","img","input","ins","kbd","label","legend","li","link","main","map","mark","meta","meter","nav","noscript","object","ol","optgroup","option","output","p","param","picture","pre","progress","q","rp","rt","ruby","s","samp","script","section","select","small","source","span","strong","style","sub","summary","sup","table","tbody","td","template","textarea","tfoot","th","thead","time","title","tr","track","u","ul","var","video","wbr"];
-    const nodes=doc.body.querySelectorAll("*");
+    const nodes=doc.querySelectorAll("*");
     for(const node of nodes){
       const tag=node.tagName.toLowerCase();
-      if(!knownTags.includes(tag))findings.push("Unknown HTML element <"+tag+">. Check the tag spelling.");
+      const isHtmlElement=node.namespaceURI==="http://www.w3.org/1999/xhtml";
+      const isCustomElement=tag.includes("-");
+      if(isHtmlElement&&!isCustomElement&&!knownTags.includes(tag))findings.push("Unknown HTML element <"+tag+">. Check the tag spelling.");
       if(tag==="img"){
         if(!node.hasAttribute("src")||!node.getAttribute("src").trim())findings.push("<img> needs a non-empty src attribute to show an image.");
         if(!node.hasAttribute("alt"))findings.push("Add alt text to <img> so people using screen readers can understand the image.");
@@ -1112,13 +1114,16 @@ function checkLearningCode(){
       const trimmed=part.trim();
       if(trimmed&&!trimmed.includes(">")&&(trimmed[0]==="/"||/[A-Za-z]/.test(trimmed[0]))){findings.push("An HTML tag appears unfinished. Check for a missing >.");break}
     }
-    const title=doc.querySelector("title");
-    if(!title)findings.push("Add a <title> inside <head> so the page has a browser-tab title.");
-    else if(!title.textContent.trim())findings.push("The <title> is empty. Add a clear page title for the browser tab.");
-    if(!/^\s*<!doctype\s+html\s*>/i.test(code))findings.push("Add <!DOCTYPE html> at the beginning to use modern HTML mode.");
-    const htmlRoot=doc.documentElement;
-    if(htmlRoot&&!htmlRoot.hasAttribute("lang"))findings.push("Add a lang attribute to <html>, for example <html lang='en'>.");
-    else if(htmlRoot&&!htmlRoot.getAttribute("lang").trim())findings.push("The lang attribute on <html> is empty. Set the page language, for example lang='en'.");
+    const isFullDocument=/<!doctype\\s+html\\b|<html\\b|<head\\b|<body\\b/i.test(code);
+    if(isFullDocument){
+      const title=doc.querySelector("title");
+      if(!title)findings.push("Add a <title> inside <head> so the page has a browser-tab title.");
+      else if(!title.textContent.trim())findings.push("The <title> is empty. Add a clear page title for the browser tab.");
+      if(!/^\\s*<!doctype\\s+html\\s*>/i.test(code))findings.push("Add <!DOCTYPE html> at the beginning to use modern HTML mode.");
+      const htmlRoot=doc.documentElement;
+      if(htmlRoot&&!htmlRoot.hasAttribute("lang"))findings.push("Add a lang attribute to <html>, for example <html lang='en'>.");
+      else if(htmlRoot&&!htmlRoot.getAttribute("lang").trim())findings.push("The lang attribute on <html> is empty. Set the page language, for example lang='en'.");
+    }
     const idCounts={};
     doc.querySelectorAll("[id]").forEach(el=>{idCounts[el.id]=(idCounts[el.id]||0)+1});
     Object.keys(idCounts).forEach(id=>{if(idCounts[id]>1)findings.push("The id '"+id+"' appears more than once. Each id should be unique.")});

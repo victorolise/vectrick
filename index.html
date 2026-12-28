@@ -1162,24 +1162,29 @@ function checkLearningCode(){
       const sheet=new CSSStyleSheet();
       sheet.replaceSync(code);
       if(!sheet.cssRules.length)findings.push("No CSS rules were found. Add a selector and a rule, such as p { color: purple; }.");
-      const seenSelectors=new Set();
-      for(const rule of sheet.cssRules){
-        if(rule.type===CSSRule.STYLE_RULE){
-          const declarations=rule.style;
-          if(!declarations.length)findings.push("The selector "+rule.selectorText+" has no styles inside its braces. Add a property, such as color: blue, or remove the empty rule.");
-          if(seenSelectors.has(rule.selectorText))findings.push("The selector '"+rule.selectorText+"' appears more than once. This may be intentional, but check whether you meant to combine the rules.");
-          seenSelectors.add(rule.selectorText);
-          for(let i=0;i<declarations.length;i++){
-            const property=declarations[i];
-            const value=declarations.getPropertyValue(property).trim();
-            if(!property.startsWith("--")&&!CSS.supports(property,value))findings.push("The declaration '"+property+": "+value+"' is not supported by this browser. Check the property name and value.");
-            if(!value)findings.push("The CSS property '"+property+"' has an empty value.");
+      function inspectCssRules(rules){
+        const seenSelectors=new Set();
+        for(const rule of rules){
+          if(rule.type===CSSRule.STYLE_RULE){
+            const declarations=rule.style;
+            if(!declarations.length)findings.push("The selector "+rule.selectorText+" has no styles inside its braces. Add a property, such as color: blue, or remove the empty rule.");
+            if(seenSelectors.has(rule.selectorText))findings.push("The selector '"+rule.selectorText+"' appears more than once in the same rule group. This may be intentional, but check whether you meant to combine the rules.");
+            seenSelectors.add(rule.selectorText);
+            for(let i=0;i<declarations.length;i++){
+              const property=declarations[i];
+              const value=declarations.getPropertyValue(property).trim();
+              if(!property.startsWith("--")&&!CSS.supports(property,value))findings.push("The declaration '"+property+": "+value+"' is not supported by this browser. Check the property name and value.");
+              if(!value)findings.push("The CSS property '"+property+"' has an empty value.");
+            }
+            if(rule.cssText.includes("!important"))findings.push("The rule for "+rule.selectorText+" uses !important. It can be useful, but frequent use makes styles harder to manage.");
           }
-          if(rule.cssText.includes("!important"))findings.push("The rule for "+rule.selectorText+" uses !important. It can be useful, but frequent use makes styles harder to manage.");
-        }else if(rule.type===CSSRule.MEDIA_RULE&&!rule.cssRules.length){
-          findings.push("The @media rule is empty. Add CSS rules inside it or remove it.");
+          if(rule.type===CSSRule.MEDIA_RULE&&!rule.cssRules.length){
+            findings.push("The @media rule is empty. Add CSS rules inside it or remove it.");
+          }
+          if(rule.cssRules&&rule.cssRules.length)inspectCssRules(rule.cssRules);
         }
       }
+      inspectCssRules(sheet.cssRules);
     }catch(error){
       findings.push("CSS could not be read. Check that every { has a matching }, each property has a colon (:), and declarations are separated with semicolons (;). "+(error&&error.message?error.message:""));
     }

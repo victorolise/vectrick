@@ -1022,7 +1022,6 @@ function explainLearningFinding(message,language){
     if(lower.includes("title"))return "Add a <title> inside <head>. The title appears in the browser tab.";
     if(lower.includes("lang attribute"))return "The lang attribute tells browsers and assistive technology which language the page uses. For English, use <html lang='en'>.";
     if(lower.includes("unfinished"))return "An HTML tag looks incomplete. Check that its opening tag has a closing angle bracket (>), and check the tag spelling.";
-    if(lower.includes("button"))return "Give the button readable text or an accessible label, such as aria-label='Open menu'.
     if(lower.includes("label"))return "A form field needs a readable label so people know what information to enter. Connect a <label for='fieldId'> to an element with id='fieldId'.";
     if(lower.includes("button"))return "Give the button readable text or an accessible label, such as aria-label='Open menu'.";
     if(lower.includes("id"))return "An id should identify only one element on the page. Rename one of the repeated ids so each is unique.";

@@ -700,7 +700,7 @@ function wireOwnerChatInteractions(panel,view,conversationId){
     if(reply)setOwnerReplyTarget(conversationId,reply.dataset.replyBody,reply.dataset.replySender);
   });
   panel.querySelectorAll("[data-compose-emoji]").forEach(button=>button.addEventListener("click",()=>insertOwnerComposeEmoji($(view==="owner"?"ownerChatInput":"memberOwnerChatInput"),button.dataset.composeEmoji)));
-  panel.querySelector("[data-owner-cancel-reply]")?.addEventListener("click",()=>{ownerReplyDraft=null;renderOwnerReplyPreview(conversationId)});
+  panel.addEventListener("click",event=>{if(event.target.closest("[data-owner-cancel-reply]")){ownerReplyDraft=null;renderOwnerReplyPreview(conversationId)}});
 }
 async function toggleOwnerMessageReaction(messageId,emoji,view,conversationId){
   if(!currentUser||!OWNER_CHAT_EMOJIS.includes(emoji))return;

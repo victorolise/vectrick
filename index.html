@@ -1213,9 +1213,9 @@ function checkLearningCode(){
     const declarationPattern=/\b(?:let|const|var|function|class|catch)\s+([A-Za-z_$][\w$]*)/g;
     let match;
     while((match=declarationPattern.exec(plain)))declared.add(match[1]);
-    const destructuringPattern=/\\b(?:let|const|var)\\s*([\\[{])([\\s\\S]*?)[\\]}]\\s*=/g;
+    const destructuringPattern=/\b(?:let|const|var)\s*([\[{])([\s\S]*?)[\]}]\s*=/g;
     while((match=destructuringPattern.exec(plain))){
-      const names=match[2].match(/[A-Za-z_$][\\w$]*/g)||[];
+      const names=match[2].match(/[A-Za-z_$][\w$]*/g)||[];
       for(const name of names)declared.add(name);
     }
     const parameterPatterns=[/\bfunction(?:\s+[A-Za-z_$][\w$]*)?\s*\(([^)]*)\)/g,/\(([^()]*)\)\s*=>/g];

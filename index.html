@@ -1052,6 +1052,11 @@ async function toggleOwnerMessageReaction(messageId,emoji,view,conversationId){
     if(view==="owner")await openOwnerChat(conversationId);else await loadMemberOwnerChat();
   }catch(error){console.error("Private chat reaction failed",error);toast("Could not update that reaction. Please try again.")}
 }
+function scrollOwnerChatToBottom(panel){
+  if(!panel)return;
+  const scroll=()=>{const messages=panel.querySelector(".owner-chat-messages");if(messages)messages.scrollTop=messages.scrollHeight};
+  requestAnimationFrame(()=>{scroll();requestAnimationFrame(scroll)});
+}
 async function openOwnerChat(conversationId){
   if(!currentUser||!isFounderAccount)return;
   activeOwnerConversationId=conversationId;
@@ -1072,12 +1077,13 @@ async function openOwnerChat(conversationId){
   const reactions=await loadOwnerMessageReactions(messages);
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
   const signature=c.id+"|"+c.is_open+"|"+messages.map(m=>m.id).join(",")+"|"+reactions.map(r=>r.id).sort().join(",");
-  if(panel.dataset.messageSignature===signature){await loadOwnerConversations();return}
+  if(panel.dataset.messageSignature===signature){scrollOwnerChatToBottom(panel);await loadOwnerConversations();return}
   panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>'+escapeHTML(name)+'</strong><div class="muted" style="font-size:11px">'+escapeHTML(p?.username?'@'+p.username:'Private member conversation')+' · '+(c.is_open?'Open':'Closed')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(messages,name,reactions,"owner",c.is_open)+'</div>'+(c.is_open?'<div class="owner-chat-compose">'+ownerReplyPreviewHTML(c.id)+ownerEmojiBarHTML()+'<textarea class="field" id="ownerChatInput" maxlength="2000" placeholder="Write a private message..."></textarea><button class="btn" id="ownerChatSend" type="button">Send</button></div>':'<p class="muted">This conversation is closed. The member can no longer reply.</p>')+'</div>';
   panel.dataset.messageSignature=signature;
   const draftInput=$("ownerChatInput");if(draftInput)draftInput.value=draft;
   const send=$("ownerChatSend");if(send)send.addEventListener("click",()=>sendOwnerMessage(c.id,"ownerChatInput","ownerChatSend","owner"));
   wireOwnerChatInteractions(panel,"owner",c.id);
+  scrollOwnerChatToBottom(panel);
   await loadOwnerConversations();
 }
 async function startOwnerConversation(memberId){
@@ -1124,13 +1130,14 @@ async function loadMemberOwnerChat(){
   const reactions=await loadOwnerMessageReactions(rows);
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
   const signature=c.id+"|"+c.is_open+"|"+rows.map(m=>m.id).join(",")+"|"+reactions.map(r=>r.id).sort().join(",");
-  if(panel.dataset.messageSignature===signature)return;
+  if(panel.dataset.messageSignature===signature){scrollOwnerChatToBottom(panel);return}
   const draft=$("memberOwnerChatInput")?.value||"";
   panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>VECTRICK Founder</strong><div class="muted" style="font-size:11px">'+(c.is_open?'You can reply to this private conversation.':'This conversation is closed.')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(rows,"VECTRICK Founder",reactions,"member",c.is_open)+'</div>'+(c.is_open?'<div class="owner-chat-compose">'+ownerReplyPreviewHTML(c.id)+ownerEmojiBarHTML()+'<textarea class="field" id="memberOwnerChatInput" maxlength="2000" placeholder="Write your reply..."></textarea><button class="btn" id="memberOwnerChatSend" type="button">Reply</button></div>':'<p class="muted">You can read this conversation, but replies are disabled.</p>')+'<p class="muted" style="font-size:11px;margin-top:10px">Keep personal details such as your home address, phone number, passwords and school information private.</p></div>';
   panel.dataset.messageSignature=signature;
   const draftInput=$("memberOwnerChatInput");if(draftInput)draftInput.value=draft;
   const send=$("memberOwnerChatSend");if(send)send.addEventListener("click",()=>sendOwnerMessage(c.id,"memberOwnerChatInput","memberOwnerChatSend","member"));
   wireOwnerChatInteractions(panel,"member",c.id);
+  scrollOwnerChatToBottom(panel);
 }
 
 async function loadOwnerStats(){

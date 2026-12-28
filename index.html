@@ -729,7 +729,7 @@ document.addEventListener("click",event=>{
 });
 
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderMentions(value){return escapeHTML(value).replace(/(^|\\s)@([A-Za-z0-9_]+)/g,'$1<span class="mention">@$2</span>')}
+function renderMentions(value){return escapeHTML(value).replace(/(^|\s)@([A-Za-z0-9_]+)/g,'$1<span class="mention">@$2</span>')}
 function timeAgo(value){if(!value)return "Recently";const d=new Date(value);if(Number.isNaN(d.getTime()))return "Recently";return d.toLocaleString()}
 function commentHTML(comment,postId,isReply=false,allowReply=true){const name=postProfiles[comment.user_id]||"VECTRICK member";const own=currentUser&&currentUser.id===comment.user_id;const liked=userLikedComments.has(comment.id);const likeCount=commentLikeCounts[comment.id]||0;const likeControl=own?'<span class="comment-like-count">♡ '+likeCount+'</span>':'<button class="comment-like'+(liked?' liked':'')+'" onclick="toggleCommentLike(&quot;'+comment.id+'&quot;,&quot;'+postId+'&quot;)" aria-label="'+(liked?'Unlike comment':'Like comment')+'">'+(liked?'♥ ':'♡ ')+likeCount+'</button>';const tools=(own?'<button class="comment-edit" onclick="editComment(&quot;'+comment.id+'&quot;,&quot;'+postId+'&quot;)">Edit</button><button class="comment-delete" onclick="deleteComment(&quot;'+comment.id+'&quot;,&quot;'+postId+'&quot;)">Delete</button>':'')+(!isReply&&currentUser&&allowReply&&!own?'<button class="comment-reply" onclick="toggleReplyForm(&quot;'+comment.id+'&quot;)">Reply</button>':'')+likeControl;return '<div class="comment-item'+(isReply?' comment-reply-item':'')+'"><div class="comment-heading"><strong>'+escapeHTML(name)+'</strong><small>'+escapeHTML(timeAgo(comment.created_at))+'</small></div><p>'+renderMentions(comment.content)+'</p><div class="comment-tools">'+tools+'</div></div>'}
 function replyFormHTML(commentId,postId){if(!currentUser||!replyFormsOpen.has(commentId))return '';return '<form class="comment-form reply-form" onsubmit="publishReply(event,&quot;'+postId+'&quot;,&quot;'+commentId+'&quot;)"><div class="comment-input-wrap"><input class="comment-input" maxlength="1000" placeholder="Write a reply... Use @ to tag" aria-label="Write a reply"><div class="mention-suggestions" hidden></div></div><button class="btn small" type="submit">Reply</button><button class="reply-cancel" type="button" onclick="toggleReplyForm(&quot;'+commentId+'&quot;)">Cancel</button></form>'}
@@ -1114,12 +1114,12 @@ function checkLearningCode(){
       const trimmed=part.trim();
       if(trimmed&&!trimmed.includes(">")&&(trimmed[0]==="/"||/[A-Za-z]/.test(trimmed[0]))){findings.push("An HTML tag appears unfinished. Check for a missing >.");break}
     }
-    const isFullDocument=/<!doctype\\s+html\\b|<html\\b|<head\\b|<body\\b/i.test(code);
+    const isFullDocument=/<!doctype\s+html\b|<html\b|<head\b|<body\b/i.test(code);
     if(isFullDocument){
       const title=doc.querySelector("title");
       if(!title)findings.push("Add a <title> inside <head> so the page has a browser-tab title.");
       else if(!title.textContent.trim())findings.push("The <title> is empty. Add a clear page title for the browser tab.");
-      if(!/^\\s*<!doctype\\s+html\\s*>/i.test(code))findings.push("Add <!DOCTYPE html> at the beginning to use modern HTML mode.");
+      if(!/^\s*<!doctype\s+html\s*>/i.test(code))findings.push("Add <!DOCTYPE html> at the beginning to use modern HTML mode.");
       const htmlRoot=doc.documentElement;
       if(htmlRoot&&!htmlRoot.hasAttribute("lang"))findings.push("Add a lang attribute to <html>, for example <html lang='en'>.");
       else if(htmlRoot&&!htmlRoot.getAttribute("lang").trim())findings.push("The lang attribute on <html> is empty. Set the page language, for example lang='en'.");

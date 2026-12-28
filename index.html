@@ -1093,7 +1093,7 @@ function checkLearningCode(){
   const findings=[];
   if(language==="HTML"){
     const doc=new DOMParser().parseFromString(code,"text/html");
-    const knownTags=["a","abbr","address","area","article","aside","audio","b","base","blockquote","body","br","button","canvas","caption","cite","code","col","colgroup","data","datalist","dd","del","details","dfn","dialog","div","dl","dt","em","embed","fieldset","figcaption","figure","footer","form","h1","h2","h3","h4","h5","h6","head","header","hgroup","hr","html","i","iframe","img","input","ins","kbd","label","legend","li","link","main","map","mark","meta","meter","nav","noscript","object","ol","optgroup","option","output","p","param","picture","pre","progress","q","rp","rt","ruby","s","samp","script","section","select","small","source","span","strong","style","sub","summary","sup","table","tbody","td","template","textarea","tfoot","th","thead","time","title","tr","track","u","ul","var","video","wbr"];
+    const knownTags=["a","abbr","address","area","article","aside","audio","b","base","bdi","bdo","blockquote","body","br","button","canvas","caption","cite","code","col","colgroup","data","datalist","dd","del","details","dfn","dialog","div","dl","dt","em","embed","fieldset","figcaption","figure","footer","form","h1","h2","h3","h4","h5","h6","head","header","hgroup","hr","html","i","iframe","img","input","ins","kbd","label","legend","li","link","main","map","mark","meta","meter","nav","noscript","object","ol","optgroup","option","output","p","param","picture","pre","progress","q","rp","rt","ruby","s","samp","script","section","select","search","small","slot","source","span","strong","style","sub","summary","sup","table","tbody","td","template","textarea","tfoot","th","thead","time","title","tr","track","u","ul","var","video","wbr"];
     const nodes=doc.querySelectorAll("*");
     for(const node of nodes){
       const tag=node.tagName.toLowerCase();
@@ -1222,15 +1222,15 @@ function checkLearningCode(){
     }
     const singleArrow=/\b([A-Za-z_$][\w$]*)\s*=>/g;
     while((match=singleArrow.exec(plain)))declared.add(match[1]);
-    const globals=new Set(("Array ArrayBuffer BigInt Boolean Date Error EvalError Float32Array Float64Array Infinity Intl JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set String Symbol SyntaxError TypeError URIError WeakMap WeakSet WebAssembly arguments alert atob btoa clearInterval clearTimeout console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape fetch history isFinite isNaN localStorage location name navigator parseFloat parseInt performance print prompt requestAnimationFrame screen setInterval setTimeout structuredClone undefined DOMParser CSS CSSStyleSheet HTMLElement Element Node Event CustomEvent MutationObserver FormData File Blob FileReader Image Option Audio getComputedStyle addEventListener removeEventListener matchMedia queueMicrotask AbortController Headers Request Response unescape URL URLSearchParams window globalThis self").split(" "));
+    const globals=new Set(("AggregateError Array ArrayBuffer Atomics BigInt Boolean Date Error EvalError FinalizationRegistry Float32Array Float64Array Infinity Intl JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String Symbol SyntaxError TypeError URIError WeakMap WeakRef WeakSet WebAssembly arguments alert atob btoa clearInterval clearTimeout console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape fetch history isFinite isNaN localStorage location name navigator parseFloat parseInt performance print prompt requestAnimationFrame screen setInterval setTimeout structuredClone undefined DOMParser CSS CSSStyleSheet HTMLElement HTMLAnchorElement HTMLButtonElement HTMLDivElement HTMLImageElement HTMLInputElement HTMLParagraphElement HTMLTextAreaElement Element Node Event CustomEvent MutationObserver FormData File Blob FileReader Image Option Audio getComputedStyle addEventListener removeEventListener matchMedia queueMicrotask AbortController Headers Request Response unescape URL URLSearchParams window globalThis self").split(" "));
     const keywords=new Set(("as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof var void while with yield").split(" "));
-    const tokens=plain.match(/[A-Za-z_$][\w$]*/g)||[];
     const possible=[];
-    for(let i=0;i<tokens.length;i++){
-      const name=tokens[i];
+    const tokenPattern=/[A-Za-z_$][\\w$]*/g;
+    let tokenMatch;
+    while((tokenMatch=tokenPattern.exec(plain))){
+      const name=tokenMatch[0];
       if(keywords.has(name)||globals.has(name)||declared.has(name))continue;
-      const before=plain.slice(0,plain.indexOf(name));
-      const position=plain.indexOf(name);
+      const position=tokenMatch.index;
       const previous=plain.slice(0,position).trimEnd().slice(-1);
       const after=plain.slice(position+name.length).trimStart().charAt(0);
       if(previous==="."||after===":")continue;

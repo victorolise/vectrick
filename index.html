@@ -992,9 +992,8 @@ function learningFindingLine(code,message,language){
       if(!pattern){
         match=message.match(/rule for (.+) uses !important/i);
         if(match){
-          const special=".*+?^"+String.fromCharCode(36)+"{}()|[]\\\\";
-          const escapedSelector=match[1].split("").map(char=>special.includes(char)?"\\\\"+char:char).join("").replace(/\\s+/g,"\\\\s+");
-          pattern=new RegExp(escapedSelector+"\\\\s*\\\\{","i");
+          const selectorIndex=code.indexOf(match[1]);
+          if(selectorIndex>=0)return code.slice(0,selectorIndex).split("\n").length;
         }
       }
     }

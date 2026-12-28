@@ -1227,6 +1227,22 @@ function checkLearningCode(){
     }
     const singleArrow=/\b([A-Za-z_$][\w$]*)\s*=>/g;
     while((match=singleArrow.exec(plain)))declared.add(match[1]);
+    const importDefault=/\bimport\s+([A-Za-z_$][\w$]*)\s*(?:,|from\b)/g;
+    while((match=importDefault.exec(plain)))declared.add(match[1]);
+    const importNamespace=/\bimport\s+\*\s+as\s+([A-Za-z_$][\w$]*)/g;
+    while((match=importNamespace.exec(plain)))declared.add(match[1]);
+    const importNamed=/\bimport\s*\{([^}]*)\}\s*from\b/g;
+    while((match=importNamed.exec(plain))){
+      match[1].split(",").forEach(part=>{
+        const pieces=part.trim().split(/\s+as\s+/);
+        const local=(pieces[pieces.length-1]||"").trim();
+        if(/^[A-Za-z_$][\w$]*$/.test(local))declared.add(local);
+      });
+    }
+    const methodNames=/(?:^|[,{;]\s*)([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/gm;
+    while((match=methodNames.exec(plain))){
+      if(!keywords.has(match[1]))declared.add(match[1]);
+    }
     const globals=new Set(("AggregateError Array ArrayBuffer Atomics BigInt Boolean Date Error EvalError FinalizationRegistry Float32Array Float64Array Infinity Intl JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String Symbol SyntaxError TypeError URIError WeakMap WeakRef WeakSet WebAssembly arguments alert atob btoa clearInterval clearTimeout console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape fetch history isFinite isNaN localStorage location name navigator parseFloat parseInt performance print prompt requestAnimationFrame screen setInterval setTimeout structuredClone undefined DOMParser CSS CSSRule CSSStyleSheet HTMLElement HTMLAnchorElement HTMLButtonElement HTMLDivElement HTMLImageElement HTMLInputElement HTMLParagraphElement HTMLTextAreaElement HTMLFormElement HTMLSelectElement HTMLCanvasElement HTMLVideoElement HTMLAudioElement Element Node Text Document Window Storage Event CustomEvent MouseEvent KeyboardEvent PointerEvent FocusEvent InputEvent SubmitEvent MessageEvent ErrorEvent ProgressEvent DOMException MutationObserver IntersectionObserver ResizeObserver PerformanceObserver FormData File Blob FileReader Image Option Audio getComputedStyle addEventListener removeEventListener matchMedia queueMicrotask AbortController AbortSignal Headers Request Response XMLHttpRequest WebSocket Worker SharedWorker BroadcastChannel MessageChannel MessagePort TextEncoder TextDecoder URLPattern customElements ShadowRoot localStorage sessionStorage indexedDB getSelection requestIdleCallback cancelIdleCallback cancelAnimationFrame requestAnimationFrame unescape URL URLSearchParams window globalThis self top parent frames opener visualViewport").split(" "));
     const keywords=new Set(("as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof var void while with yield").split(" "));
     const possible=[];

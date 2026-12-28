@@ -1165,7 +1165,7 @@ function checkLearningCode(){
           for(let i=0;i<declarations.length;i++){
             const property=declarations[i];
             const value=declarations.getPropertyValue(property).trim();
-            if(!CSS.supports(property,value))findings.push("The declaration '"+property+": "+value+"' is not supported by this browser. Check the property name and value.");
+            if(!property.startsWith("--")&&!CSS.supports(property,value))findings.push("The declaration '"+property+": "+value+"' is not supported by this browser. Check the property name and value.");
             if(!value)findings.push("The CSS property '"+property+"' has an empty value.");
           }
           if(rule.cssText.includes("!important"))findings.push("The rule for "+rule.selectorText+" uses !important. It can be useful, but frequent use makes styles harder to manage.");

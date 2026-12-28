@@ -1225,6 +1225,7 @@ function checkLearningCode(){
     const globals=new Set(("AggregateError Array ArrayBuffer Atomics BigInt Boolean Date Error EvalError FinalizationRegistry Float32Array Float64Array Infinity Intl JSON Map Math NaN Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set SharedArrayBuffer String Symbol SyntaxError TypeError URIError WeakMap WeakRef WeakSet WebAssembly arguments alert atob btoa clearInterval clearTimeout console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape fetch history isFinite isNaN localStorage location name navigator parseFloat parseInt performance print prompt requestAnimationFrame screen setInterval setTimeout structuredClone undefined DOMParser CSS CSSStyleSheet HTMLElement HTMLAnchorElement HTMLButtonElement HTMLDivElement HTMLImageElement HTMLInputElement HTMLParagraphElement HTMLTextAreaElement Element Node Event CustomEvent MutationObserver FormData File Blob FileReader Image Option Audio getComputedStyle addEventListener removeEventListener matchMedia queueMicrotask AbortController Headers Request Response unescape URL URLSearchParams window globalThis self").split(" "));
     const keywords=new Set(("as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof var void while with yield").split(" "));
     const possible=[];
+    const possiblePositions={};
     const tokenPattern=/[A-Za-z_$][\w$]*/g;
     let tokenMatch;
     while((tokenMatch=tokenPattern.exec(plain))){
@@ -1234,10 +1235,10 @@ function checkLearningCode(){
       const previous=plain.slice(0,position).trimEnd().slice(-1);
       const after=plain.slice(position+name.length).trimStart().charAt(0);
       if(previous==="."||after===":")continue;
-      if(!possible.includes(name))possible.push(name);
+      if(!possible.includes(name)){possible.push(name);possiblePositions[name]=position;}
     }
     const notes=[];
-    if(possible.length){const name=possible[0];const position=plain.indexOf(name);const line=position>=0?code.slice(0,position).split("\n").length:null;notes.push((line?"Line "+line+": ":"")+"Possible undeclared name(s): "+possible.slice(0,5).join(", ")+". Check for a missing declaration or a spelling mistake. This is a heuristic and may flag names supplied by your own environment.");}
+    if(possible.length){const name=possible[0];const position=possiblePositions[name];const line=position>=0?code.slice(0,position).split("\n").length:null;notes.push((line?"Line "+line+": ":"")+"Possible undeclared name(s): "+possible.slice(0,5).join(", ")+". Check for a missing declaration or a spelling mistake. This is a heuristic and may flag names supplied by your own environment.");}
     if(/\bif\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(plain))notes.push(learningLineNote(code,"You used = inside an if condition. A single = changes a value; use === when you want to compare two values.",/\bif\s*\([^)]*[^=!<>]=[^=][^)]*\)/));
     if(/(^|[^=!])==(?!=)|!=(?!=)/.test(plain))notes.push(learningLineNote(code,"You used == or !=. These can compare values in unexpected ways; beginners should usually use === or !==.",/(^|[^=!])==(?!=)|!=(?!=)/m));
     if(/\b(?:let|const|var)\s+[A-Za-z_$][\w$]*\s*=\s*undefined\b/.test(plain))notes.push(learningLineNote(code,"This variable starts as undefined, which means it has no useful value yet. Give it a starting value if you need one.",/\b(?:let|const|var)\s+[A-Za-z_$][\w$]*\s*=\s*undefined\b/));

@@ -194,6 +194,61 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .owner-chat-compose .btn{background:linear-gradient(100deg,#0d9488,#2563eb);border-color:rgba(103,232,249,.4);color:#fff;box-shadow:0 5px 18px rgba(37,99,235,.2)}
 @media(max-width:620px){#page-home .grid>.tile{min-height:0}}
 
+
+/* Workspace navigation: brighter, clearly separated destinations */
+.sidebar{background:linear-gradient(180deg,#0b0a19 0%,#0b1023 58%,#0a0d1b 100%);border-right-color:rgba(139,92,246,.24)}
+.nav{gap:8px}
+.nav button{
+  position:relative;
+  min-height:46px;
+  border:1px solid rgba(148,163,184,.12);
+  background:linear-gradient(100deg,rgba(124,58,237,.105),rgba(56,189,248,.045));
+  color:#d0cce8;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.nav button:nth-child(2){background:linear-gradient(100deg,rgba(56,189,248,.12),rgba(56,189,248,.035))}
+.nav button:nth-child(3){background:linear-gradient(100deg,rgba(236,72,153,.12),rgba(236,72,153,.035))}
+.nav button:nth-child(4){background:linear-gradient(100deg,rgba(99,102,241,.15),rgba(99,102,241,.04))}
+.nav button:nth-child(5){background:linear-gradient(100deg,rgba(245,158,11,.12),rgba(245,158,11,.035))}
+.nav button:nth-child(6){background:linear-gradient(100deg,rgba(34,211,238,.12),rgba(34,211,238,.035))}
+.nav button:nth-child(7){background:linear-gradient(100deg,rgba(167,139,250,.14),rgba(167,139,250,.04))}
+.nav button:nth-child(8){background:linear-gradient(100deg,rgba(251,191,36,.11),rgba(251,191,36,.035))}
+.nav button:nth-child(9){background:linear-gradient(100deg,rgba(45,212,191,.13),rgba(45,212,191,.04))}
+.nav button:nth-child(10){background:linear-gradient(100deg,rgba(248,113,113,.12),rgba(248,113,113,.035))}
+.nav button .ico{
+  width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;
+  border-radius:9px;background:rgba(167,139,250,.16);color:#c4b5fd;
+  text-shadow:0 0 12px currentColor;
+}
+.nav button:nth-child(2) .ico{background:rgba(56,189,248,.16);color:#7dd3fc}
+.nav button:nth-child(3) .ico{background:rgba(236,72,153,.16);color:#f9a8d4}
+.nav button:nth-child(4) .ico{background:rgba(99,102,241,.2);color:#a5b4fc}
+.nav button:nth-child(5) .ico{background:rgba(245,158,11,.16);color:#fcd34d}
+.nav button:nth-child(6) .ico{background:rgba(34,211,238,.16);color:#67e8f9}
+.nav button:nth-child(7) .ico{background:rgba(167,139,250,.18);color:#c4b5fd}
+.nav button:nth-child(8) .ico{background:rgba(251,191,36,.16);color:#fde68a}
+.nav button:nth-child(9) .ico{background:rgba(45,212,191,.16);color:#5eead4}
+.nav button:nth-child(10) .ico{background:rgba(248,113,113,.16);color:#fca5a5}
+.nav button:hover{
+  transform:translateX(3px);border-color:rgba(167,139,250,.48);
+  background:linear-gradient(100deg,rgba(139,92,246,.25),rgba(56,189,248,.12));
+  color:#fff;box-shadow:0 5px 18px rgba(56,189,248,.09);
+}
+.nav button.active{
+  border-color:rgba(167,139,250,.62);
+  background:linear-gradient(100deg,rgba(124,58,237,.38),rgba(56,189,248,.18));
+  color:#fff;font-weight:700;box-shadow:inset 3px 0 0 #a78bfa,0 5px 20px rgba(124,58,237,.18);
+}
+.nav button.active .ico{background:linear-gradient(135deg,#8b5cf6,#38bdf8);color:#fff;box-shadow:0 0 16px rgba(139,92,246,.42)}
+.nav button:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+@media(max-width:620px){
+  .nav{gap:7px}
+  .nav button{border-radius:12px;border:1px solid rgba(167,139,250,.2);min-height:46px}
+  .nav button:hover{transform:translateY(-2px)}
+  .nav button.active{box-shadow:inset 0 3px 0 #a78bfa,0 0 14px rgba(124,58,237,.25)}
+  .nav button .ico{width:28px;height:28px;flex:0 0 28px}
+}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

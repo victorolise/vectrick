@@ -1014,15 +1014,18 @@ function explainLearningFinding(message,language){
     if(lower.includes("non-empty src"))return "The image tag needs a src value containing the image address or file path. Example: <img src='photo.jpg' alt='A description'>.";
     if(lower.includes("alt text"))return "Alt text briefly describes an image for people who use screen readers, and it can appear if the image does not load. Add an alt attribute, such as alt='A red bicycle'.";
     if(lower.includes("unknown html element"))return "The tag name may be misspelled or may not be a standard HTML element. Check the spelling and use a recognised HTML tag.";
+    if(lower.includes("inline event attribute"))return "This element has an event handler written directly in its HTML, such as onclick. For cleaner code, select the element in JavaScript and attach the action with addEventListener.";
+    if(lower.includes("new tab"))return "Links with target='_blank' should also include rel='noopener'. This prevents the newly opened page from controlling the page that opened it.";
     if(lower.includes("href"))return "The href attribute tells a link where to go. Add a destination, for example <a href='https://example.com'>Visit</a>.";
     if(lower.includes("doctype"))return "DOCTYPE tells the browser to use modern HTML mode. Put <!DOCTYPE html> at the very beginning of the document.";
+    if(lower.includes("title is empty"))return "The title element is present but has no text. Put a short, meaningful page name between the title tags.";
     if(lower.includes("title"))return "Add a <title> inside <head>. The title appears in the browser tab.";
     if(lower.includes("lang attribute"))return "The lang attribute tells browsers and assistive technology which language the page uses. For English, use <html lang='en'>.";
     if(lower.includes("unfinished"))return "An HTML tag looks incomplete. Check that its opening tag has a closing angle bracket (>), and check the tag spelling.";
     if(lower.includes("label"))return "A form field needs a readable label so people know what information to enter. Connect a <label for='fieldId'> to an element with id='fieldId'.";
     if(lower.includes("button"))return "Give the button readable text or an accessible label, such as aria-label='Open menu'.";
     if(lower.includes("id"))return "An id should identify only one element on the page. Rename one of the repeated ids so each is unique.";
-    if(lower.includes("heading"))return "Keep headings in a logical order. For example, use an h2 after an h1 rather than jumping straight to h4.";
+    if(lower.includes("heading"))return "Keep heading levels in a logical order. When the message says a level was skipped, add the missing level between the previous heading and the one reported.";
     return "This note points to a common HTML accessibility or structure improvement. Check the element and attribute mentioned in the message.";
   }
   if(language==="CSS"){

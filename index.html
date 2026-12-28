@@ -1185,7 +1185,11 @@ function checkLearningCode(){
     try{
       new Function(code);
     }catch(error){
-      showLearningCheckMessage(output,"JavaScript syntax error: "+(error&&error.message?error.message:"Check your brackets, quotes, parentheses and operators.")+" Fix this syntax error before checking further.","error");
+      const moduleSyntax=/^\\s*(?:import\\s+(?:[\\w*{]|["'])|export\\s+(?:default|const|let|var|function|class|\\{|\\*))/m.test(code);
+      const message=moduleSyntax
+        ?"This JavaScript checker currently checks classic scripts, not ES modules. Your import/export syntax may be valid in a module, but this checker cannot verify it yet. Try a classic-script example without import or export."
+        :"JavaScript syntax error: "+(error&&error.message?error.message:"Check your brackets, quotes, parentheses and operators.")+" Fix this syntax error before checking further.";
+      showLearningCheckMessage(output,message,moduleSyntax?"info":"error");
       return;
     }
     const cleaned=[];

@@ -1109,10 +1109,17 @@ function checkLearningCode(){
         if(attr.name.startsWith("on"))findings.push("Inline event attribute "+attr.name+" found. For safer, cleaner practice, use JavaScript event listeners instead.");
       }
     }
-    const openTags=code.split("<").slice(1);
+    const tagScanCode=code
+      .replace(/<!--[\\s\\S]*?-->/g,"")
+      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi,"")
+      .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi,"");
+    const openTags=tagScanCode.split("<").slice(1);
     for(const part of openTags){
       const trimmed=part.trim();
-      if(trimmed&&!trimmed.includes(">")&&(trimmed[0]==="/"||/[A-Za-z]/.test(trimmed[0]))){findings.push("An HTML tag appears unfinished. Check for a missing >.");break}
+      if(trimmed&&!trimmed.includes(">")&&(trimmed[0]==="/"||/[A-Za-z]/.test(trimmed[0]))&&!/^\\s/.test(part)){
+        findings.push("An HTML tag appears unfinished. Check for a missing >.");
+        break;
+      }
     }
     const isFullDocument=/<!doctype\s+html\b|<html\b|<head\b|<body\b/i.test(code);
     if(isFullDocument){

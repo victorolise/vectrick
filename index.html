@@ -1178,7 +1178,7 @@ function checkLearningCode(){
     }
     const located=addLearningFindingLines(code,findings,"CSS");
     renderLearningFindingHelp(located,"CSS");
-    showLearningCheckMessage(output,findings.length?"CSS check found "+findings.length+" issue(s): "+located.slice(0,5).join(" "):"The browser parsed your CSS and found no unsupported declarations. Some design or logic mistakes may still need visual checking.",findings.length?"warning":"success");
+    showLearningCheckMessage(output,findings.length?"CSS check found "+findings.length+" issue(s): "+located.slice(0,5).join(" "):"The browser parsed your CSS and found no common issues. Browsers can silently ignore some invalid declarations, so check the preview too.",findings.length?"warning":"success");
     return;
   }
   if(language==="JavaScript"){

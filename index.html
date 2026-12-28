@@ -1110,13 +1110,13 @@ function checkLearningCode(){
       }
     }
     const tagScanCode=code
-      .replace(/<!--[\\s\\S]*?-->/g,"")
-      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi,"")
-      .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi,"");
+      .replace(/<!--[\s\S]*?-->/g,"")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,"")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi,"");
     const openTags=tagScanCode.split("<").slice(1);
     for(const part of openTags){
       const trimmed=part.trim();
-      if(trimmed&&!trimmed.includes(">")&&(trimmed[0]==="/"||/[A-Za-z]/.test(trimmed[0]))&&!/^\\s/.test(part)){
+      if(trimmed&&!trimmed.includes(">")&&(trimmed[0]==="/"||/[A-Za-z]/.test(trimmed[0]))&&!/^\s/.test(part)){
         findings.push("An HTML tag appears unfinished. Check for a missing >.");
         break;
       }

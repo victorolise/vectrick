@@ -998,7 +998,8 @@ function learningFindingLine(code,message,language){
     if(!pattern&&message.includes("@media"))pattern=/@media\b/i;
   }
   if(!pattern)return null;
-  const match=pattern.exec(code);
+  const matches=[...code.matchAll(new RegExp(pattern.source,pattern.flags.includes("g")?pattern.flags:pattern.flags+"g"))];
+  const match=message.includes("appears more than once")?matches[1]||matches[0]:matches[0];
   return match&&match.index!==undefined?code.slice(0,match.index).split("\n").length:null;
 }
 function addLearningFindingLines(code,findings,language){

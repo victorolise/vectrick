@@ -961,7 +961,7 @@ function learningFindingLine(code,message,language){
     match=message.match(/Inline event attribute ([a-z0-9_-]+)/i);
     if(!pattern&&match)pattern=new RegExp("\\s"+match[1]+"\\s*=","i");
     match=message.match(/id ['"]([^'"]+)['"]/i);
-    if(!pattern&&match)pattern=new RegExp("\\bid\\s*=\\s*"+String.fromCharCode(34)+match[1]+String.fromCharCode(34),"i");
+    if(!pattern&&match)pattern=new RegExp("\\bid\\s*=\\s*"+String.fromCharCode(34)+match[1]+String.fromCharCode(34),"ig");
     if(!pattern&&message.includes("unfinished")){
       const lines=code.split("\n");
       for(let i=0;i<lines.length;i++)if(lines[i].includes("<")&&!lines[i].includes(">"))return i+1;

@@ -721,8 +721,11 @@ async function openOwnerChat(conversationId){
   if(!currentUser||!isFounderAccount)return;
   activeOwnerConversationId=conversationId;
   if(ownerReplyDraft&&ownerReplyDraft.conversationId!==conversationId)ownerReplyDraft=null;
+  if(ownerReplyDraft&&ownerReplyDraft.conversationId!==conversationId)ownerReplyDraft=null;
   const draft=$("ownerChatInput")?.value||"";
-  const panel=$("ownerChatPanel");if(!panel)return;panel.innerHTML='<div class="empty">Loading conversation...</div>';
+  const panel=$("ownerChatPanel");if(!panel)return;
+  if(panel.dataset.conversationId!==conversationId){panel.dataset.conversationId=conversationId;panel.dataset.messageSignature=""}
+  if(!panel.dataset.messageSignature)panel.innerHTML='<div class="empty">Loading conversation...</div>';
   const {data:c,error}=await supabaseClient.from("owner_conversations").select("id,member_id,is_open").eq("id",conversationId).maybeSingle();
   if(error||!c){panel.innerHTML='<div class="empty">Could not open this conversation.</div>';return}
   const [pr,mr]=await Promise.all([
@@ -733,7 +736,10 @@ async function openOwnerChat(conversationId){
   const p=pr.data,name=p?.display_name||p?.username||"VECTRICK member",messages=mr.data||[],unread=messages.filter(m=>m.sender_id===c.member_id&&!m.read_at).map(m=>m.id);
   const reactions=await loadOwnerMessageReactions(messages);
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
+  const signature=c.id+"|"+c.is_open+"|"+messages.map(m=>m.id).join(",")+"|"+reactions.map(r=>r.id).sort().join(",");
+  if(panel.dataset.messageSignature===signature){await loadOwnerConversations();return}
   panel.innerHTML='<div class="owner-chat-window"><div class="owner-chat-meta"><div><strong>'+escapeHTML(name)+'</strong><div class="muted" style="font-size:11px">'+escapeHTML(p?.username?'@'+p.username:'Private member conversation')+' · '+(c.is_open?'Open':'Closed')+'</div></div><span class="tag">PRIVATE</span></div><div class="owner-chat-messages">'+ownerMessageBubbles(messages,name,reactions,"owner",c.is_open)+'</div>'+(c.is_open?'<div class="owner-chat-compose">'+ownerReplyPreviewHTML(c.id)+ownerEmojiBarHTML()+'<textarea class="field" id="ownerChatInput" maxlength="2000" placeholder="Write a private message..."></textarea><button class="btn" id="ownerChatSend" type="button">Send</button></div>':'<p class="muted">This conversation is closed. The member can no longer reply.</p>')+'</div>';
+  panel.dataset.messageSignature=signature;
   const draftInput=$("ownerChatInput");if(draftInput)draftInput.value=draft;
   const send=$("ownerChatSend");if(send)send.addEventListener("click",()=>sendOwnerMessage(c.id,"ownerChatInput","ownerChatSend","owner"));
   wireOwnerChatInteractions(panel,"owner",c.id);

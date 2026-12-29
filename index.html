@@ -570,6 +570,8 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .owner-chat-compose{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.owner-chat-compose textarea{flex:1;min-height:76px;resize:vertical}
 .owner-chat-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 @media(max-width:620px){.owner-chat-compose{flex-direction:column;align-items:stretch}.owner-chat-bubble{max-width:95%}}
+
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>

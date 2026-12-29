@@ -511,6 +511,9 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   .nav::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#a78bfa,#67e8f9)}
 }
 
+
+/* Clear keyboard focus for interactive controls */
+:where(button,a,input,textarea,select,[role="button"],[tabindex]):focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

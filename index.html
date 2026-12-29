@@ -1020,10 +1020,10 @@ h1 {
           <textarea id="ownerNoteBody" rows="4" maxlength="10000" placeholder="Write the idea, bug, feature or details to remember..."></textarea>
           <label for="ownerNoteStatus">Progress</label>
           <select id="ownerNoteStatus"><option value="planned">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select>
-          <div class="owner-note-form-actions"><button class="primary-btn" id="ownerNoteSaveButton" type="submit">＋ Save note</button><button class="btn secondary" id="ownerNoteCancelButton" type="button" onclick="cancelOwnerNoteEdit()" hidden>Cancel edit</button></div>
+          <div class="owner-note-form-actions"><button class="primary-btn" id="ownerNoteSaveButton" type="submit">＋ Add new item</button><button class="btn secondary" id="ownerNoteCancelButton" type="button" onclick="cancelOwnerNoteEdit()" hidden>Cancel edit</button></div>
           <p id="ownerNoteFormStatus" class="muted" style="font-size:11px;margin:0"></p>
         </form>
-        <div class="owner-notebook-list-heading"><div><h3 style="margin:0">Saved notes</h3><p class="muted" style="font-size:11px;margin:4px 0 0">Only your founder account can see and manage these notes.</p></div><button type="button" class="btn secondary" onclick="loadOwnerNotes(true)">↻ Refresh</button></div>
+        <div class="owner-notebook-list-heading"><div><h3 style="margin:0">Saved tasks &amp; updates</h3><p class="muted" style="font-size:11px;margin:4px 0 0">Save as many separate items as you need. New items do not replace older ones.</p></div><button type="button" class="btn secondary" onclick="loadOwnerNotes(true)">↻ Refresh</button></div>
         <div id="ownerNotesList"><div class="empty">Your saved notes will appear here.</div></div>
       </div>
     </section>
@@ -1599,7 +1599,7 @@ async function loadOwnerNotes(force=false){
   const list=$("ownerNotesList");if(!list)return;
   const userId=currentUser.id,sequence=++ownerNotesLoadSequence;
   if(force||!list.dataset.loaded)list.innerHTML='<div class="empty">Loading your saved notes...</div>';
-  const {data,error}=await supabaseClient.from("owner_update_notes").select("id,title,body,status,created_at,updated_at").order("updated_at",{ascending:false}).limit(300);
+  const {data,error}=await supabaseClient.from("owner_update_notes").select("id,title,body,status,created_at,updated_at").order("updated_at",{ascending:false}).limit(1000);
   if(currentUser?.id!==userId||!isFounderAccount||sequence!==ownerNotesLoadSequence)return;
   if(error){console.error("Owner notes could not be loaded",error);if(!list.dataset.loaded)list.innerHTML='<div class="empty">Could not load your notebook. Please refresh.</div>';return}
   ownerNotesCache=data||[];

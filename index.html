@@ -1100,18 +1100,22 @@ function wireOwnerChatInteractions(panel,view,conversationId){
 }
 async function toggleOwnerMessageReaction(messageId,emoji,view,conversationId){
   if(!currentUser||!OWNER_CHAT_EMOJIS.includes(emoji))return;
+  const userId=currentUser.id;
   try{
-    const {data:existing,error:lookupError}=await supabaseClient.from("owner_message_reactions").select("id").eq("message_id",messageId).eq("user_id",currentUser.id).eq("emoji",emoji).maybeSingle();
+    const {data:existing,error:lookupError}=await supabaseClient.from("owner_message_reactions").select("id").eq("message_id",messageId).eq("user_id",userId).eq("emoji",emoji).maybeSingle();
+    if(currentUser?.id!==userId)return;
     if(lookupError)throw lookupError;
     if(existing){
       const {error}=await supabaseClient.from("owner_message_reactions").delete().eq("id",existing.id);
+      if(currentUser?.id!==userId)return;
       if(error)throw error;
     }else{
-      const {error}=await supabaseClient.from("owner_message_reactions").insert({message_id:messageId,user_id:currentUser.id,emoji});
+      const {error}=await supabaseClient.from("owner_message_reactions").insert({message_id:messageId,user_id:userId,emoji});
+      if(currentUser?.id!==userId)return;
       if(error)throw error;
     }
-    if(view==="owner")await openOwnerChat(conversationId);else await loadMemberOwnerChat();
-  }catch(error){console.error("Private chat reaction failed",error);toast("Could not update that reaction. Please try again.")}
+    if(view==="owner"){if(currentUser?.id===userId&&isFounderAccount&&activeOwnerConversationId===conversationId)await openOwnerChat(conversationId)}else if(currentUser?.id===userId&&!isFounderAccount&&memberOwnerConversation?.id===conversationId)await loadMemberOwnerChat();
+  }catch(error){if(currentUser?.id!==userId)return;console.error("Private chat reaction failed",error);toast("Could not update that reaction. Please try again.")}
 }
 function scrollOwnerChatToBottom(panel){
   if(!panel)return;
@@ -1418,13 +1422,13 @@ function setOwnerDashboardSection(section){
 document.querySelectorAll("#page-owner .owner-switch").forEach(button=>button.addEventListener("click",()=>setOwnerDashboardSection(button.dataset.ownerSection)));
 async function updateOwnerDashboardBadges(){
   if(!currentUser||!isFounderAccount)return;
-  const reportsBadge=$("ownerReportsBadge"),messagesBadge=$("ownerMessagesBadge");
+  const userId=currentUser.id,reportsBadge=$("ownerReportsBadge"),messagesBadge=$("ownerMessagesBadge");
   try{
     const [reportsResult,messagesResult]=await Promise.all([
       supabaseClient.from("post_reports").select("id",{count:"exact",head:true}).eq("status","pending"),
-      supabaseClient.from("owner_messages").select("id",{count:"exact",head:true}).neq("sender_id",currentUser.id).is("read_at",null)
+      supabaseClient.from("owner_messages").select("id",{count:"exact",head:true}).neq("sender_id",userId).is("read_at",null)
     ]);
-    if(currentUser==null||!isFounderAccount)return;
+    if(currentUser?.id!==userId||!isFounderAccount)return;
     if(reportsBadge&&!reportsResult.error){
       const count=reportsResult.count||0;
       reportsBadge.textContent=count>99?"99+":String(count);

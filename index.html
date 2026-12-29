@@ -1639,10 +1639,13 @@ $("confirmDeletePost").addEventListener("click",async()=>{
 });
 
 let learningEntries=[];
+let learningEntriesLoadSequence=0;
 async function loadLearningEntries(){
-  const container=$("learningEntries"),message=$("learningLabMessage");
+  const loadSequence=++learningEntriesLoadSequence,container=$("learningEntries"),message=$("learningLabMessage");
   if(!container)return;
-  if(!currentUser){
+  const userId=currentUser?.id||null;
+  if(!userId){
+    learningEntries=[];
     container.innerHTML='<div class="empty">Sign in to see your private notes and shared learning work.</div>';
     if(message)message.textContent="Sign in to save your learning notes and practice.";
     return;
@@ -1650,18 +1653,20 @@ async function loadLearningEntries(){
   if(message)message.textContent="Private by default. You choose when to share.";
   container.innerHTML='<div class="empty">Loading your learning work...</div>';
   const {data,error}=await supabaseClient.from("learning_entries").select("id,user_id,title,reflection,code_text,language,visibility,created_at").order("created_at",{ascending:false}).limit(50);
+  if(loadSequence!==learningEntriesLoadSequence||currentUser?.id!==userId)return;
   if(error){
     console.error("Learning Lab load issue",error);
     container.innerHTML='<div class="empty">The Learning Lab database is not ready yet. Complete the setup SQL, then refresh this page.</div>';
     return;
   }
-  learningEntries=data||[];
-  if(!learningEntries.length){
+  const entries=data||[];
+  learningEntries=entries;
+  if(!entries.length){
     container.innerHTML='<div class="empty">No practice saved yet. Your first entry can go here!</div>';
     return;
   }
-  container.innerHTML=learningEntries.map(entry=>{
-    const own=entry.user_id===currentUser.id;
+  container.innerHTML=entries.map(entry=>{
+    const own=entry.user_id===userId;
     const visibility=entry.visibility==="public"?"Shared with members":"Private · only you";
     const date=entry.created_at?new Date(entry.created_at).toLocaleString():"Recently";
     return '<article class="learning-entry"><h3>'+escapeHTML(entry.title)+'</h3><div class="learning-entry-meta"><span class="learning-entry-badge">'+escapeHTML(entry.language||"Other")+'</span><span class="learning-entry-badge">'+escapeHTML(visibility)+'</span> '+escapeHTML(date)+(own?" · Your work":" · Community practice")+'</div><p>'+escapeHTML(entry.reflection||"")+'</p>'+(entry.code_text?'<pre><code>'+escapeHTML(entry.code_text)+'</code></pre>':"")+'</article>';

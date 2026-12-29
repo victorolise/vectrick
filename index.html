@@ -1450,7 +1450,7 @@ function openReportModal(targetType,targetId){if(!currentUser){openAuth();toast(
 function closeReportModal(){$("reportPostModal").classList.remove("show");reportTargetUserId=null;reportTargetPostId=null}
 $("closeReportPostModal").addEventListener("click",closeReportModal);
 $("reportPostModal").addEventListener("click",event=>{if(event.target===$("reportPostModal"))closeReportModal()});
-$("submitPostReport").addEventListener("click",async()=>{if(!currentUser){closeReportModal();openAuth();toast("Sign in to report.");return}if(!reportTargetUserId&&!reportTargetPostId)return;const reason=$("reportReason").value;if(!reason){$("reportPostMessage").textContent="Please choose a reason.";return}const button=$("submitPostReport");button.disabled=true;button.textContent="Submitting...";$("reportPostMessage").textContent="Sending your report...";try{const report={user_id:currentUser.id,reason,details:$("reportDetails").value.trim()||null};if(reportTargetPostId)report.post_id=reportTargetPostId;if(reportTargetUserId)report.reported_user_id=reportTargetUserId;const {error}=await supabaseClient.from("post_reports").insert(report);if(error){console.error("Report submission issue",error);$("reportPostMessage").textContent="Could not submit report: "+error.message;return}closeReportModal();toast("Report submitted. Thank you for helping keep VECTRICK safe.")}catch(error){console.error(error);$("reportPostMessage").textContent="Something went wrong. Please try again."}finally{button.disabled=false;button.textContent="Submit report"}});
+$("submitPostReport").addEventListener("click",async()=>{if(!currentUser){closeReportModal();openAuth();toast("Sign in to report.");return}if(!reportTargetUserId&&!reportTargetPostId)return;const reason=$("reportReason").value;if(!reason){$("reportPostMessage").textContent="Please choose a reason.";return}const userId=currentUser.id;const button=$("submitPostReport");button.disabled=true;button.textContent="Submitting...";$("reportPostMessage").textContent="Sending your report...";try{const report={user_id:userId,reason,details:$("reportDetails").value.trim()||null};if(reportTargetPostId)report.post_id=reportTargetPostId;if(reportTargetUserId)report.reported_user_id=reportTargetUserId;const {error}=await supabaseClient.from("post_reports").insert(report);if(currentUser?.id!==userId)return;if(error){console.error("Report submission issue",error);$("reportPostMessage").textContent="Could not submit report: "+error.message;return}closeReportModal();toast("Report submitted. Thank you for helping keep VECTRICK safe.")}catch(error){console.error(error);$("reportPostMessage").textContent="Something went wrong. Please try again."}finally{button.disabled=false;button.textContent="Submit report"}});
 async function toggleSavePost(postId){if(!currentUser){openAuth();toast("Sign in to save posts.");return}if(saveBusy.has(postId))return;const userId=currentUser.id;saveBusy.add(postId);const alreadySaved=savedPostIds.has(postId);try{const result=alreadySaved?await supabaseClient.from("saved_posts").delete().eq("post_id",postId).eq("user_id",userId):await supabaseClient.from("saved_posts").insert({post_id:postId,user_id:userId});if(currentUser?.id!==userId)return;if(result.error){console.error("Save post issue",result.error);toast("Save error: "+result.error.message);return}if(alreadySaved){savedPostIds.delete(postId);toast("Post removed from Saved Posts.")}else{savedPostIds.add(postId);toast("Post saved successfully.")}renderPosts()}catch(error){console.error(error);toast("Something went wrong. Please try again.")}finally{saveBusy.delete(postId)}}
 let followDataLoadSequence=0;
 async function loadFollowData(){const loadSequence=++followDataLoadSequence;const userId=currentUser?.id||null;const {data,error}=await supabaseClient.from("profile_follows").select("follower_id,following_id");if(loadSequence!==followDataLoadSequence||currentUser?.id!==userId)return;if(error){console.error("Follow data could not be loaded",error);return}const nextFollowerCounts={},nextFollowingIds=new Set();(data||[]).forEach(row=>{nextFollowerCounts[row.following_id]=(nextFollowerCounts[row.following_id]||0)+1;if(userId&&row.follower_id===userId)nextFollowingIds.add(row.following_id)});if(loadSequence!==followDataLoadSequence||currentUser?.id!==userId)return;followerCounts=nextFollowerCounts;followingIds=nextFollowingIds;followingCount=nextFollowingIds.size;const followerTotal=userId?(followerCounts[userId]||0):0;if($("myFollowerCount"))$("myFollowerCount").textContent=String(followerTotal);if($("myFollowingCount"))$("myFollowingCount").textContent=String(followingCount)}
@@ -1518,7 +1518,9 @@ $("saveEditedComment").addEventListener("click",async()=>{
  if(content.length>1000){toast("Comments must be 1,000 characters or fewer.");return}
  if(content===pending.original){closeEditCommentModal();return}
  const button=$("saveEditedComment");button.disabled=true;button.textContent="Saving...";
- const {error}=await supabaseClient.from("post_comments").update({content}).eq("id",pending.commentId).eq("user_id",currentUser.id);
+ const userId=currentUser.id;
+ const {error}=await supabaseClient.from("post_comments").update({content}).eq("id",pending.commentId).eq("user_id",userId);
+ if(currentUser?.id!==userId)return;
  if(error){console.error(error);closeEditCommentModal();toast("Could not edit your comment. Please try again.");return}
  closeEditCommentModal();await loadPosts();toast("Your comment has been updated.");
 });
@@ -1534,7 +1536,9 @@ $("deleteCommentModal").addEventListener("click",event=>{if(event.target===$("de
 $("confirmDeleteComment").addEventListener("click",async()=>{
  const pending=pendingCommentDelete;if(!pending||!currentUser)return;
  const button=$("confirmDeleteComment");button.disabled=true;button.textContent="Deleting...";
- const {error}=await supabaseClient.from("post_comments").delete().eq("id",pending.commentId).eq("user_id",currentUser.id);
+ const userId=currentUser.id;
+ const {error}=await supabaseClient.from("post_comments").delete().eq("id",pending.commentId).eq("user_id",userId);
+ if(currentUser?.id!==userId)return;
  if(error){console.error(error);closeDeleteCommentModal();toast("Could not delete your comment. Please try again.");return}
  closeDeleteCommentModal();await loadPosts();toast("Your comment has been deleted.");
 });
@@ -1576,7 +1580,9 @@ $("saveEditedPost").addEventListener("click",async()=>{
   const button=$("saveEditedPost");
   button.disabled=true;
   button.textContent="Saving...";
-  const {error}=await supabaseClient.from("posts").update({content}).eq("id",postId).eq("user_id",currentUser.id);
+  const userId=currentUser.id;
+  const {error}=await supabaseClient.from("posts").update({content}).eq("id",postId).eq("user_id",userId);
+  if(currentUser?.id!==userId)return;
   if(error){console.error(error);closeEditPostModal();toast("Could not edit your post. Please try again.");return}
   closeEditPostModal();
   await loadPosts();
@@ -1606,7 +1612,9 @@ $("confirmDeletePost").addEventListener("click",async()=>{
   const button=$("confirmDeletePost");
   button.disabled=true;
   button.textContent="Deleting...";
-  const {error}=await supabaseClient.from("posts").delete().eq("id",postId).eq("user_id",currentUser.id);
+  const userId=currentUser.id;
+  const {error}=await supabaseClient.from("posts").delete().eq("id",postId).eq("user_id",userId);
+  if(currentUser?.id!==userId)return;
   if(error){
     console.error(error);
     closeDeleteModal();

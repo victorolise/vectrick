@@ -1162,13 +1162,14 @@ async function startOwnerConversation(memberId){
 }
 async function sendOwnerMessage(conversationId,inputId,buttonId,view){
   if(!currentUser||(view==="owner"&&!isFounderAccount)||(view==="member"&&(!memberOwnerConversation||memberOwnerConversation.id!==conversationId)))return;
-  const input=$(inputId),button=$(buttonId),body=input?.value.trim()||"";
+  const userId=currentUser.id,input=$(inputId),button=$(buttonId),body=input?.value.trim()||"";
   if(!body||body.length>2000){toast("Write a message between 1 and 2,000 characters.");return}
   const reply=ownerReplyDraft?.conversationId===conversationId?ownerReplyDraft:null;
   if(button){button.disabled=true;button.textContent="Sending..."}
-  const message={conversation_id:conversationId,sender_id:currentUser.id,body};
+  const message={conversation_id:conversationId,sender_id:userId,body};
   if(reply){message.reply_to_body=reply.body;message.reply_to_sender_id=reply.senderId}
   const {error}=await supabaseClient.from("owner_messages").insert(message);
+  if(currentUser?.id!==userId)return;
   if(error){console.error(error);toast("Message could not be sent. "+error.message);if(button){button.disabled=false;button.textContent=view==="owner"?"Send":"Reply"}return}
   if(input)input.value="";
   if(reply)ownerReplyDraft=null;
@@ -1186,7 +1187,9 @@ async function loadMemberOwnerChat(){
   if(currentUser?.id!==userId||memberOwnerConversation?.id!==c.id)return;
   const rows=data||[],unread=rows.filter(m=>m.sender_id!==userId&&!m.read_at).map(m=>m.id);
   const reactions=await loadOwnerMessageReactions(rows);
+  if(currentUser?.id!==userId||memberOwnerConversation?.id!==c.id)return;
   if(unread.length){const {error:e}=await supabaseClient.from("owner_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(e)console.warn(e)}
+  if(currentUser?.id!==userId||memberOwnerConversation?.id!==c.id)return;
   const signature=c.id+"|"+c.is_open+"|"+rows.map(m=>m.id).join(",")+"|"+reactions.map(r=>r.id).sort().join(",");
   if(panel.dataset.messageSignature===signature){scrollOwnerChatToBottom(panel);return}
   const draft=$("memberOwnerChatInput")?.value||"";
@@ -1485,8 +1488,8 @@ async function loadNotifications(){
  notificationProfiles=loadedProfiles;
  renderNotifications();
 }
-async function openNotification(id,postId,type){const n=notifications.find(item=>item.id===id);if(n&&!n.read_at){const {error}=await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",currentUser.id);if(error){console.error(error);toast("Could not mark notification as read.")}}$("notificationsModal").classList.remove("show");if(type==="new_follow"&&n?.actor_id){await openMemberProfile(n.actor_id);return}if(["comment","reply","mention"].includes(type)&&postId)commentsOpen.add(postId);go("community");await loadNotifications();renderPosts();if(postId){requestAnimationFrame(()=>requestAnimationFrame(()=>{const post=document.getElementById("community-post-"+postId);if(post)post.scrollIntoView({behavior:"smooth",block:"start"})}))}}
-async function markAllNotificationsRead(){if(!currentUser)return;const {error}=await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",currentUser.id).is("read_at",null);if(error){console.error(error);toast("Could not update notifications.");return}await loadNotifications();toast("All notifications marked as read.")}
+async function openNotification(id,postId,type){if(!currentUser)return;const userId=currentUser.id,n=notifications.find(item=>item.id===id&&item.recipient_id===userId);if(n&&!n.read_at){const {error}=await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",userId);if(currentUser?.id!==userId)return;if(error){console.error(error);toast("Could not mark notification as read.")}}if(currentUser?.id!==userId)return;$("notificationsModal").classList.remove("show");if(type==="new_follow"&&n?.actor_id){await openMemberProfile(n.actor_id);return}if(["comment","reply","mention"].includes(type)&&postId)commentsOpen.add(postId);go("community");await loadNotifications();if(currentUser?.id!==userId)return;renderPosts();if(postId){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(currentUser?.id!==userId)return;const post=document.getElementById("community-post-"+postId);if(post)post.scrollIntoView({behavior:"smooth",block:"start"})}))}}
+async function markAllNotificationsRead(){if(!currentUser)return;const userId=currentUser.id,{error}=await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",userId).is("read_at",null);if(currentUser?.id!==userId)return;if(error){console.error(error);toast("Could not update notifications.");return}await loadNotifications();if(currentUser?.id!==userId)return;toast("All notifications marked as read.")}
 $("notificationButton").addEventListener("click",async()=>{if(!currentUser){toast("Sign in to view notifications.");openAuth();return}await loadNotifications();$("notificationsModal").classList.add("show")});
 $("closeNotifications").addEventListener("click",()=>$("notificationsModal").classList.remove("show"));
 $("notificationsModal").addEventListener("click",e=>{if(e.target===$("notificationsModal"))$("notificationsModal").classList.remove("show")});

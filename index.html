@@ -508,6 +508,33 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 
 /* Clear keyboard focus for interactive controls */
 :where(button,a,input,textarea,select,[role="button"],[tabindex]):focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+
+/* Make the official emblem stand out in profile avatars */
+#topAvatar,#profileAvatar,#communityAvatar{
+  background:radial-gradient(circle at 30% 22%,#392b70 0%,#17152f 58%,#0d1c32 100%);
+  border:1px solid rgba(167,139,250,.72);
+  box-shadow:0 0 0 2px rgba(139,92,246,.16),0 0 18px rgba(99,102,241,.38),inset 0 1px rgba(255,255,255,.12);
+}
+.top-avatar-brand-mark,.brand-avatar-mark{
+  width:84%;
+  height:84%;
+  filter:drop-shadow(0 0 5px rgba(167,139,250,.58));
+}
+/* Brighter official emblem watermark on the Home dashboard */
+#page-home .hero:after{
+  width:340px;
+  height:340px;
+  opacity:.27;
+  filter:drop-shadow(0 0 18px rgba(139,92,246,.48)) drop-shadow(0 0 12px rgba(56,189,248,.30));
+}
+@media(max-width:620px){
+  #page-home .hero:after{
+    width:225px;
+    height:225px;
+    opacity:.23;
+  }
+}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">
@@ -2081,33 +2108,7 @@ function runLearningPreview(){
     page='<!doctype html><html><head><meta charset="utf-8">'+policy+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:16px;color:#222}</style></head><body>'+code+'</body></html>';
   }else{
     const safeCss=code.replace(/<\/style/gi,"<\\/style");
-    page='<!doctype html><html><head><meta charset="utf-8">'+policy+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;background:#f4f4f8;color:#222}.practice-card{padding:18px;border-radius:12px;background:white;max-width:420px;border:1px solid #ddd}</style><style>'+safeCss+'
-/* Make the official emblem stand out in profile avatars */
-#topAvatar,#profileAvatar,#communityAvatar{
-  background:radial-gradient(circle at 30% 22%,#392b70 0%,#17152f 58%,#0d1c32 100%);
-  border:1px solid rgba(167,139,250,.72);
-  box-shadow:0 0 0 2px rgba(139,92,246,.16),0 0 18px rgba(99,102,241,.38),inset 0 1px rgba(255,255,255,.12);
-}
-.top-avatar-brand-mark,.brand-avatar-mark{
-  width:84%;
-  height:84%;
-  filter:drop-shadow(0 0 5px rgba(167,139,250,.58));
-}
-/* Brighter official emblem watermark on the Home dashboard */
-#page-home .hero:after{
-  width:340px;
-  height:340px;
-  opacity:.27;
-  filter:drop-shadow(0 0 18px rgba(139,92,246,.48)) drop-shadow(0 0 12px rgba(56,189,248,.30));
-}
-@media(max-width:620px){
-  #page-home .hero:after{
-    width:225px;
-    height:225px;
-    opacity:.23;
-  }
-}
-</style></head><body><div class="practice-card"><h1>My CSS practice</h1><p>Change the colours, text and spacing of this sample using your CSS.</p><button>Sample button</button></div></body></html>';
+    page='<!doctype html><html><head><meta charset="utf-8">'+policy+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;background:#f4f4f8;color:#222}.practice-card{padding:18px;border-radius:12px;background:white;max-width:420px;border:1px solid #ddd}</style><style>'+safeCss+'</style></head><body><div class="practice-card"><h1>My CSS practice</h1><p>Change the colours, text and spacing of this sample using your CSS.</p><button>Sample button</button></div></body></html>';
   }
   frame.srcdoc=page;
   message.textContent="Preview rendered. This shows how your HTML or CSS looks; it does not automatically grade your code.";

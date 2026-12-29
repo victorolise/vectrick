@@ -154,6 +154,20 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 
 
 /* Owner dashboard section switcher: distinct colours, one focused panel at a time */
+#page-owner .owner-switch[data-owner-section="updates"]{--section-rgb:129,140,248}
+#page-owner .owner-dashboard-section[data-owner-panel="updates"]{--section-rgb:129,140,248}
+.owner-updates-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.owner-updates-note{display:flex;flex-direction:column;gap:4px;margin-top:17px;padding:12px 14px;border:1px solid rgba(129,140,248,.22);border-radius:12px;background:rgba(99,102,241,.08);font-size:12px}
+.owner-updates-note strong{color:#c7d2fe}.owner-updates-note span{color:var(--muted);line-height:1.55}
+.owner-update-list{display:grid;gap:10px;margin-top:12px}
+.owner-update-item{position:relative;padding:14px 15px 14px 18px;border:1px solid rgba(129,140,248,.19);border-radius:13px;background:linear-gradient(110deg,rgba(99,102,241,.075),rgba(15,18,31,.75))}
+.owner-update-item:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:4px;background:linear-gradient(#a78bfa,#60a5fa)}
+.owner-update-title{font-size:13px;font-weight:750;color:var(--text);line-height:1.5;overflow-wrap:anywhere}
+.owner-update-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:11px}
+.owner-update-meta a{color:#a5b4fc;text-decoration:none}.owner-update-meta a:hover{text-decoration:underline}
+.owner-update-hash{font-family:ui-monospace,monospace;opacity:.8}
+@media(max-width:620px){.owner-updates-heading .primary-btn{width:100%}.owner-update-item{padding:12px 12px 12px 16px}}
+
 #page-owner .owner-dashboard-switcher{display:flex;gap:9px;overflow-x:auto;padding:7px 2px 13px;margin:18px 0 16px;scrollbar-width:thin;scrollbar-color:#66558c transparent}
 #page-owner .owner-switch{--section-rgb:139,92,246;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex:1 0 auto;min-width:112px;padding:12px 15px;border:1px solid rgba(var(--section-rgb),.28);border-radius:12px;background:rgba(var(--section-rgb),.075);color:rgba(var(--section-rgb),.95);font-size:12px;font-weight:750;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
 #page-owner .owner-switch[data-owner-section="overview"]{--section-rgb:167,139,250}
@@ -885,6 +899,7 @@ h1 {
     <button type="button" class="owner-switch" data-owner-section="messages" aria-pressed="false"><span class="owner-switch-icon">✉</span><span>Messages</span><span class="owner-switch-badge" id="ownerMessagesBadge" hidden>0</span></button>
     <button type="button" class="owner-switch" data-owner-section="reports" aria-pressed="false"><span class="owner-switch-icon">⚑</span><span>Reports</span><span class="owner-switch-badge" id="ownerReportsBadge" hidden>0</span></button>
     <button type="button" class="owner-switch" data-owner-section="warnings" aria-pressed="false"><span class="owner-switch-icon">△</span><span>Warnings</span></button>
+    <button type="button" class="owner-switch" data-owner-section="updates" aria-pressed="false"><span class="owner-switch-icon">↻</span><span>Updates</span></button>
   </nav>
   <div class="owner-dashboard-sections">
     <section class="owner-dashboard-section active" data-owner-panel="overview" aria-label="Overview">
@@ -954,6 +969,17 @@ h1 {
           <button class="primary-btn" type="button" onclick="loadOwnerWarnings()">Refresh warning history</button>
         </div>
         <div id="ownerWarningsList" style="margin-top:15px"><div class="empty">Open the Owner dashboard to load warning history.</div></div>
+      </div>
+    </section>
+    <section class="owner-dashboard-section" data-owner-panel="updates" aria-label="Updates and history" hidden>
+      <div class="panel owner-section-card owner-updates-card">
+        <div class="owner-updates-heading">
+          <div><span class="eyebrow">VECTRICK CHANGELOG</span><h2 style="margin:7px 0 4px">Updates &amp; history</h2><p class="muted" style="font-size:12px;margin:0">A running record of website changes published to the main VECTRICK repository.</p></div>
+          <button class="primary-btn" type="button" onclick="loadOwnerUpdates(true)">↻ Refresh updates</button>
+        </div>
+        <div class="owner-updates-note"><strong>Automatic history</strong><span>New published code updates appear here from GitHub. Each entry includes its title, date and a link to the exact change.</span></div>
+        <p id="ownerUpdatesStatus" class="muted" style="font-size:11px;margin:13px 0">Updates load when this section opens.</p>
+        <div id="ownerUpdatesList"><div class="empty">Open Updates &amp; History to load the project record.</div></div>
       </div>
     </section>
   </div>
@@ -1509,9 +1535,49 @@ async function loadMemberWarnings(){
   const unread=warnings.filter(w=>!w.read_at).map(w=>w.id);
   if(unread.length){const {error:readError}=await supabaseClient.from("member_warnings").update({read_at:new Date().toISOString()}).in("id",unread).eq("member_id",userId);if(currentUser?.id!==userId||sequence!==memberWarningsLoadSequence)return;if(readError)console.warn("Could not mark warnings as read",readError)}
 }
+async function loadOwnerUpdates(force=false){
+  if(!currentUser||!isFounderAccount)return;
+  const list=$("ownerUpdatesList"),status=$("ownerUpdatesStatus");
+  if(!list||list.dataset.loading==="true")return;
+  list.dataset.loading="true";
+  const userId=currentUser.id;
+  if(force||!list.dataset.loaded)list.innerHTML='<div class="empty">Loading VECTRICK update history...</div>';
+  if(status)status.textContent="Checking the published repository history...";
+  try{
+    const commits=[];
+    for(let page=1;page<=20;page++){
+      const response=await fetch("https://api.github.com/repos/victorolise/vectrick/commits?per_page=100&page="+page,{headers:{Accept:"application/vnd.github+json"}});
+      if(!response.ok)throw new Error(response.status===403?"GitHub temporarily limited update-history requests. Please try again shortly.":"Could not reach the VECTRICK update history (HTTP "+response.status+").");
+      const batch=await response.json();
+      if(!Array.isArray(batch))throw new Error("The update history response was not in the expected format.");
+      commits.push(...batch);
+      if(batch.length<100)break;
+    }
+    if(currentUser?.id!==userId||!isFounderAccount)return;
+    if(!commits.length)list.innerHTML='<div class="empty">No published updates were found yet.</div>';
+    else{
+      list.innerHTML='<div class="owner-update-list">'+commits.map(commit=>{
+        const title=escapeHTML((commit.commit?.message||"Untitled update").split("\n")[0]);
+        const author=escapeHTML(commit.commit?.author?.name||commit.author?.login||"VECTRICK contributor");
+        const date=commit.commit?.author?.date?new Date(commit.commit.author.date):null;
+        const dateText=date&&!Number.isNaN(date.getTime())?date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Date unavailable";
+        const shortHash=escapeHTML((commit.sha||"").slice(0,7));
+        const rawUrl=commit.html_url||"";
+        const url=rawUrl.startsWith("https://github.com/victorolise/vectrick/commit/")&&/^[a-f0-9]+$/i.test(rawUrl.split("/").pop())?rawUrl:"#";
+        return '<article class="owner-update-item"><div class="owner-update-title">'+title+'</div><div class="owner-update-meta"><span>'+escapeHTML(dateText)+'</span><span>By '+author+'</span><a class="owner-update-hash" href="'+url+'" target="_blank" rel="noopener noreferrer">'+shortHash+' · View change ↗</a></div></article>';
+      }).join("")+'</div>';
+    }
+    list.dataset.loaded="true";
+    if(status)status.textContent=commits.length+" published repository updates · Last checked "+new Date().toLocaleTimeString()+(commits.length>=2000?" · Showing the most recent 2,000 entries.":"");
+  }catch(error){
+    console.error("VECTRICK update history could not be loaded",error);
+    if(status)status.textContent=error.message||"Could not load update history.";
+    if(!list.dataset.loaded)list.innerHTML='<div class="empty">Update history is temporarily unavailable. Use Refresh updates to try again.</div>';
+  }finally{list.dataset.loading="false"}
+}
 function setOwnerDashboardSection(section){
   if(!currentUser||!isFounderAccount)return;
-  const valid=["overview","members","messages","reports","warnings"];
+  const valid=["overview","members","messages","reports","warnings","updates"];
   if(!valid.includes(section))section="overview";
   document.querySelectorAll("#page-owner .owner-dashboard-section").forEach(panel=>{
     const active=panel.dataset.ownerPanel===section;
@@ -1526,6 +1592,7 @@ function setOwnerDashboardSection(section){
   if(section==="messages")loadOwnerConversations();
   if(section==="reports")loadOwnerReports();
   if(section==="warnings")loadOwnerWarnings();
+  if(section==="updates")loadOwnerUpdates();
 }
 document.querySelectorAll("#page-owner .owner-switch").forEach(button=>button.addEventListener("click",()=>setOwnerDashboardSection(button.dataset.ownerSection)));
 async function updateOwnerDashboardBadges(){
@@ -1551,7 +1618,7 @@ async function updateOwnerDashboardBadges(){
     }
   }catch(error){console.warn("Owner dashboard notification badges could not be refreshed",error)}
 }
-function go(page){if((page==="community"||page==="saved")&&!currentUser){toast("Create a free account or sign in to access this section.");openAuth();return}if(page==="owner-messages"&&(!currentUser||isFounderAccount||!memberOwnerConversation)){toast("Private owner messages appear only after the founder contacts you.");page="home"}const isFounder=!!currentUser&&isFounderAccount;if(page==="learning"&&!currentUser)toast("Create a free account to use the Learning Lab.");if(page==="owner"&&!isFounder){page="home";toast("The Owner dashboard is only available to the founder account.");}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=$("page-"+page);if(target)target.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="learning")loadLearningEntries();if(page==="community")renderPosts();if(page==="saved")renderSavedPosts();if(page==="owner"){setOwnerDashboardSection("overview");loadOwnerStats();loadOwnerConversations();loadOwnerReports();loadOwnerWarnings();updateOwnerDashboardBadges();if(ownerStatsInterval)clearInterval(ownerStatsInterval);ownerStatsInterval=setInterval(()=>{if(document.getElementById("page-owner")?.classList.contains("active")){loadOwnerStats();updateOwnerDashboardBadges()}},30000)}else if(ownerStatsInterval){clearInterval(ownerStatsInterval);ownerStatsInterval=null}if(page==="profile")loadMemberWarnings();if(page==="owner-messages")loadMemberOwnerChat();if(ownerMessageInterval)clearInterval(ownerMessageInterval);if(currentUser)ownerMessageInterval=setInterval(()=>{if(isFounderAccount){if($("page-owner")?.classList.contains("active")){loadOwnerConversations();updateOwnerDashboardBadges()}}else loadMemberOwnerConversation()},10000)}
+function go(page){if((page==="community"||page==="saved")&&!currentUser){toast("Create a free account or sign in to access this section.");openAuth();return}if(page==="owner-messages"&&(!currentUser||isFounderAccount||!memberOwnerConversation)){toast("Private owner messages appear only after the founder contacts you.");page="home"}const isFounder=!!currentUser&&isFounderAccount;if(page==="learning"&&!currentUser)toast("Create a free account to use the Learning Lab.");if(page==="owner"&&!isFounder){page="home";toast("The Owner dashboard is only available to the founder account.");}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=$("page-"+page);if(target)target.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="learning")loadLearningEntries();if(page==="community")renderPosts();if(page==="saved")renderSavedPosts();if(page==="owner"){setOwnerDashboardSection("overview");loadOwnerStats();loadOwnerConversations();loadOwnerReports();loadOwnerWarnings();updateOwnerDashboardBadges();if(ownerStatsInterval)clearInterval(ownerStatsInterval);ownerStatsInterval=setInterval(()=>{if(document.getElementById("page-owner")?.classList.contains("active")){loadOwnerStats();updateOwnerDashboardBadges();if(document.querySelector("#page-owner [data-owner-panel=updates]:not([hidden])"))loadOwnerUpdates()}},30000)}else if(ownerStatsInterval){clearInterval(ownerStatsInterval);ownerStatsInterval=null}if(page==="profile")loadMemberWarnings();if(page==="owner-messages")loadMemberOwnerChat();if(ownerMessageInterval)clearInterval(ownerMessageInterval);if(currentUser)ownerMessageInterval=setInterval(()=>{if(isFounderAccount){if($("page-owner")?.classList.contains("active")){loadOwnerConversations();updateOwnerDashboardBadges()}}else loadMemberOwnerConversation()},10000)}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.addEventListener("click",event=>{
   const discoverButton=event.target.closest("[data-discover-page]");

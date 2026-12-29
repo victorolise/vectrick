@@ -574,6 +574,14 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   }
 }
 
+
+/* Hard containment for uploaded Community media */
+.two-col,.two-col>div,.post{min-width:0!important;max-width:100%}
+.post{box-sizing:border-box;overflow:hidden!important}
+.post-media-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;box-sizing:border-box}
+.post-media-grid>a{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;box-sizing:border-box}
+.post-media-grid img,.post-media-grid video{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:320px!important;object-fit:contain!important;box-sizing:border-box!important}
+@media(max-width:480px){.post-media-grid{grid-template-columns:minmax(0,1fr)!important}.post-media-grid img,.post-media-grid video{max-height:280px!important}}
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

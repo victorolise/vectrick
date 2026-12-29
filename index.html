@@ -1154,19 +1154,21 @@ async function openOwnerChat(conversationId){
 }
 async function startOwnerConversation(memberId){
   if(!currentUser||!isFounderAccount||!memberId||memberId===currentUser.id)return;
-  const input=$("ownerFirstMessage"),body=input?.value.trim()||"";
+  const userId=currentUser.id,input=$("ownerFirstMessage"),body=input?.value.trim()||"";
   if(!body||body.length>2000){toast("Write a message between 1 and 2,000 characters.");return}
   const button=$("ownerStartMessageButton");if(button){button.disabled=true;button.textContent="Sending..."}
   try{
     let {data:c,error}=await supabaseClient.from("owner_conversations").select("id,is_open").eq("member_id",memberId).maybeSingle();
+    if(currentUser?.id!==userId||!isFounderAccount)return;
     if(error)throw error;
-    if(!c){const created=await supabaseClient.from("owner_conversations").insert({member_id:memberId,created_by:currentUser.id}).select("id,is_open").single();if(created.error)throw created.error;c=created.data}
-    if(!c.is_open){const reopened=await supabaseClient.from("owner_conversations").update({is_open:true}).eq("id",c.id).select("id,is_open").single();if(reopened.error)throw reopened.error;c=reopened.data}
-    const {error:sendError}=await supabaseClient.from("owner_messages").insert({conversation_id:c.id,sender_id:currentUser.id,body});
+    if(!c){const created=await supabaseClient.from("owner_conversations").insert({member_id:memberId,created_by:userId}).select("id,is_open").single();if(currentUser?.id!==userId||!isFounderAccount)return;if(created.error)throw created.error;c=created.data}
+    if(!c.is_open){const reopened=await supabaseClient.from("owner_conversations").update({is_open:true}).eq("id",c.id).select("id,is_open").single();if(currentUser?.id!==userId||!isFounderAccount)return;if(reopened.error)throw reopened.error;c=reopened.data}
+    const {error:sendError}=await supabaseClient.from("owner_messages").insert({conversation_id:c.id,sender_id:userId,body});
+    if(currentUser?.id!==userId||!isFounderAccount)return;
     if(sendError)throw sendError;
-    input.value="";toast("Private message sent. The member can now reply.");await loadOwnerConversations();await openOwnerChat(c.id);
-  }catch(error){console.error(error);toast("Could not send the private message: "+(error.message||"Please try again."))}
-  finally{if(button){button.disabled=false;button.textContent="Send private message"}}
+    input.value="";toast("Private message sent. The member can now reply.");await loadOwnerConversations();if(currentUser?.id!==userId||!isFounderAccount)return;await openOwnerChat(c.id);
+  }catch(error){if(currentUser?.id!==userId)return;console.error(error);toast("Could not send the private message: "+(error.message||"Please try again."))}
+  finally{if(currentUser?.id===userId&&button){button.disabled=false;button.textContent="Send private message"}}
 }
 async function sendOwnerMessage(conversationId,inputId,buttonId,view){
   if(!currentUser||(view==="owner"&&!isFounderAccount)||(view==="member"&&(!memberOwnerConversation||memberOwnerConversation.id!==conversationId)))return;
@@ -1299,60 +1301,61 @@ async function loadOwnerMemberDetails(memberId){
     details.innerHTML='<div class="empty">Could not load this member: '+escapeHTML(error.message||"Please try again.")+'</div>';
   }
 }
+let ownerReportsLoadSequence=0;
 async function loadOwnerReports(){
-  const container=$("ownerReportsList");
+  const sequence=++ownerReportsLoadSequence,container=$("ownerReportsList");
   if(!container)return;
   if(!currentUser||!isFounderAccount){container.innerHTML='<div class="empty">Only the founder account can view reports.</div>';return}
-  container.innerHTML='<div class="empty">Loading reports...</div>';
+  const userId=currentUser.id;container.innerHTML='<div class="empty">Loading reports...</div>';
   try{
     const {data:reports,error}=await supabaseClient.from("post_reports").select("id,post_id,reported_user_id,user_id,reason,details,status,created_at").order("created_at",{ascending:false});
+    if(sequence!==ownerReportsLoadSequence||currentUser?.id!==userId||!isFounderAccount)return;
     if(error){console.error("Owner reports could not be loaded",error);container.innerHTML='<div class="empty">Could not load reports: '+escapeHTML(error.message)+'</div>';return}
     if(!reports||!reports.length){container.innerHTML='<div class="empty">No reports have been submitted.</div>';return}
-    const profileIds=[...new Set(reports.flatMap(r=>[r.user_id,r.reported_user_id].filter(Boolean)))];
-    const postIds=[...new Set(reports.map(r=>r.post_id).filter(Boolean))];
+    const profileIds=[...new Set(reports.flatMap(r=>[r.user_id,r.reported_user_id].filter(Boolean)))],postIds=[...new Set(reports.map(r=>r.post_id).filter(Boolean))];
     const [profileResult,postResult]=await Promise.all([
       profileIds.length?supabaseClient.from("profiles").select("id,display_name,username").in("id",profileIds):Promise.resolve({data:[]}),
       postIds.length?supabaseClient.from("posts").select("id,user_id,content,category,created_at").in("id",postIds):Promise.resolve({data:[]})
     ]);
+    if(sequence!==ownerReportsLoadSequence||currentUser?.id!==userId||!isFounderAccount)return;
     const profileMap={};(profileResult.data||[]).forEach(p=>profileMap[p.id]=p);
     const postMap={};(postResult.data||[]).forEach(p=>postMap[p.id]=p);
     container.innerHTML=reports.map(report=>{
-      const reporter=profileMap[report.user_id];
-      const reporterName=reporter?(reporter.display_name||reporter.username||"VECTRICK member"):"Former or unavailable member";
-      const status=String(report.status||"pending");
+      const reporter=profileMap[report.user_id],reporterName=reporter?(reporter.display_name||reporter.username||"VECTRICK member"):"Former or unavailable member",status=String(report.status||"pending");
       let targetTitle="Reported member",targetText="",targetMemberId=report.reported_user_id||null;
-      if(report.post_id){const post=postMap[report.post_id];targetTitle="Reported post";targetText=post?post.content:"This post is no longer available.";targetMemberId=post?.user_id||null;}
-      else if(report.reported_user_id){const member=profileMap[report.reported_user_id];targetText=member?(member.display_name||member.username||"VECTRICK member"):"This member profile is unavailable.";if(member&&member.username)targetText+=" (@"+member.username+")";}
+      if(report.post_id){const post=postMap[report.post_id];targetTitle="Reported post";targetText=post?post.content:"This post is no longer available.";targetMemberId=post?.user_id||null}
+      else if(report.reported_user_id){const member=profileMap[report.reported_user_id];targetText=member?(member.display_name||member.username||"VECTRICK member"):"This member profile is unavailable.";if(member?.username)targetText+=" (@"+member.username+")"}
       else targetText="Report target unavailable.";
       const safeTarget=escapeHTML(targetText).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
       const actions=status==="pending"?'<div class="post-actions" style="margin-top:12px;flex-wrap:wrap">'+(targetMemberId?'<button type="button" onclick="openWarningModal(&quot;'+report.id+'&quot;,&quot;'+targetMemberId+'&quot;,&quot;'+safeTarget+'&quot;)">Issue warning</button>':'')+'<button type="button" onclick="updateReportStatus(&quot;'+report.id+'&quot;,&quot;reviewed&quot;)">Mark reviewed</button><button type="button" onclick="updateReportStatus(&quot;'+report.id+'&quot;,&quot;dismissed&quot;)">Dismiss report</button></div>':'';
       return '<article class="owner-report-card"><h3>'+escapeHTML(targetTitle)+' <span class="owner-report-status">'+escapeHTML(status)+'</span></h3><div class="owner-report-meta">Reported by '+escapeHTML(reporterName)+' · '+escapeHTML(timeAgo(report.created_at))+'</div><p><strong>Reason:</strong> '+escapeHTML(report.reason||"Not specified")+'</p><p><strong>Content/member:</strong> '+escapeHTML(targetText)+'</p>'+(report.details?'<p><strong>Additional details:</strong> '+escapeHTML(report.details)+'</p>':'')+actions+'</article>';
     }).join("");
-  }catch(error){console.error("Owner reports could not be loaded",error);container.innerHTML='<div class="empty">Something went wrong while loading reports. Please refresh.</div>'}
+  }catch(error){if(sequence!==ownerReportsLoadSequence||currentUser?.id!==userId)return;console.error("Owner reports could not be loaded",error);container.innerHTML='<div class="empty">Something went wrong while loading reports. Please refresh.</div>'}
 }
+
+let ownerWarningsLoadSequence=0;
 async function loadOwnerWarnings(){
-  const container=$("ownerWarningsList");
+  const sequence=++ownerWarningsLoadSequence,container=$("ownerWarningsList");
   if(!container)return;
   if(!currentUser||!isFounderAccount){container.innerHTML='<div class="empty">Only the founder account can view warning history.</div>';return}
-  container.innerHTML='<div class="empty">Loading warning history...</div>';
+  const userId=currentUser.id;container.innerHTML='<div class="empty">Loading warning history...</div>';
   try{
     const {data:warnings,error}=await supabaseClient.from("member_warnings").select("id,member_id,issued_by,report_id,reason,message,created_at,read_at").order("created_at",{ascending:false});
+    if(sequence!==ownerWarningsLoadSequence||currentUser?.id!==userId||!isFounderAccount)return;
     if(error){console.error("Owner warning history could not be loaded",error);container.innerHTML='<div class="empty">Could not load warning history: '+escapeHTML(error.message)+'</div>';return}
     if(!warnings?.length){container.innerHTML='<div class="empty">No warnings have been issued.</div>';return}
     const profileIds=[...new Set(warnings.flatMap(w=>[w.member_id,w.issued_by].filter(Boolean)))];
     const {data:profiles,error:profileError}=await supabaseClient.from("profiles").select("id,display_name,username").in("id",profileIds);
+    if(sequence!==ownerWarningsLoadSequence||currentUser?.id!==userId||!isFounderAccount)return;
     if(profileError)console.warn("Warning history profile names could not be loaded",profileError);
     const profileMap={};(profiles||[]).forEach(p=>profileMap[p.id]=p);
     container.innerHTML=warnings.map(w=>{
-      const member=profileMap[w.member_id],issuer=profileMap[w.issued_by];
-      const memberName=member?(member.display_name||member.username||"VECTRICK member"):"Unavailable member";
-      const memberHandle=member?.username?" (@"+member.username+")":"";
-      const issuerName=issuer?(issuer.display_name||issuer.username||"Founder"):"Founder account";
-      const readStatus=w.read_at?"Seen by member":"Not yet seen";
+      const member=profileMap[w.member_id],issuer=profileMap[w.issued_by],memberName=member?(member.display_name||member.username||"VECTRICK member"):"Unavailable member",memberHandle=member?.username?" (@"+member.username+")":"",issuerName=issuer?(issuer.display_name||issuer.username||"Founder"):"Founder account",readStatus=w.read_at?"Seen by member":"Not yet seen";
       return '<article class="owner-report-card"><h3>'+escapeHTML(memberName+memberHandle)+' <span class="owner-report-status">'+escapeHTML(readStatus)+'</span></h3><div class="owner-report-meta">Issued by '+escapeHTML(issuerName)+' · '+escapeHTML(timeAgo(w.created_at))+'</div><p><strong>Reason:</strong> '+escapeHTML(w.reason||"Not specified")+'</p>'+(w.message?'<p><strong>Message:</strong> '+escapeHTML(w.message)+'</p>':'')+'</article>';
     }).join("");
-  }catch(error){console.error("Owner warning history could not be loaded",error);container.innerHTML='<div class="empty">Something went wrong while loading warning history. Please refresh.</div>'}
+  }catch(error){if(sequence!==ownerWarningsLoadSequence||currentUser?.id!==userId)return;console.error("Owner warning history could not be loaded",error);container.innerHTML='<div class="empty">Something went wrong while loading warning history. Please refresh.</div>'}
 }
+
 async function updateReportStatus(reportId,status){
   if(!currentUser||!isFounderAccount){toast("Only the founder can manage reports.");return}
   if(!["reviewed","dismissed","action_taken"].includes(status))return;

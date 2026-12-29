@@ -1589,7 +1589,7 @@ function resetOwnerNoteForm(){
   ownerNoteEditingId=null;
   const form=$("ownerNoteForm");if(form)form.reset();
   if($("ownerNoteStatus"))$("ownerNoteStatus").value="planned";
-  if($("ownerNoteSaveButton"))$("ownerNoteSaveButton").textContent="＋ Save note";
+  if($("ownerNoteSaveButton"))$("ownerNoteSaveButton").textContent="＋ Add new item";
   if($("ownerNoteCancelButton"))$("ownerNoteCancelButton").hidden=true;
   if($("ownerNoteFormStatus"))$("ownerNoteFormStatus").textContent="";
 }
@@ -1633,7 +1633,7 @@ async function saveOwnerNote(event){
     ?await supabaseClient.from("owner_update_notes").update(payload).eq("id",editingId).select("id").maybeSingle()
     :await supabaseClient.from("owner_update_notes").insert({...payload,created_by:userId}).select("id").maybeSingle();
   if(currentUser?.id!==userId||!isFounderAccount)return;
-  if(result.error||!result.data){console.error("Owner note save failed",result.error);if(feedback)feedback.textContent="Could not save this note. Please try again.";if(button){button.disabled=false;button.textContent=editingId?"Save changes":"＋ Save note"}return}
+  if(result.error||!result.data){console.error("Owner note save failed",result.error);if(feedback)feedback.textContent="Could not save this note. Please try again.";if(button){button.disabled=false;button.textContent=editingId?"Save changes":"＋ Add new item"}return}
   resetOwnerNoteForm();ownerNoteDeletePendingId=null;
   if(feedback)feedback.textContent="Note saved.";
   await loadOwnerNotes(true);

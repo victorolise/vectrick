@@ -840,10 +840,52 @@ h1 {
     </div>
     <p id="css-quiz-feedback" class="muted" aria-live="polite">Choose an answer to see your result.</p>
   </div>
+  <div class="lesson-card">
+    <span class="tag">JAVASCRIPT LESSON 1 · VARIABLES</span>
+    <h2>Store information with variables</h2>
+    <p>JavaScript makes webpages interactive. A variable is a named place to keep information so your code can use it later.</p>
+    <pre class="lesson-code"><code>const playerName = "Nova";
+let score = 0;
+
+score = score + 10;
+console.log(playerName);
+console.log(score);</code></pre>
+    <p><code>const</code> is for a value you do not plan to reassign. <code>let</code> is for a value that may change, such as a game score. Text goes inside quotes.</p>
+    <p><strong>Mini task:</strong> Change the player name and starting score, then work out what the final score will be.</p>
+  </div>
+  <div class="lesson-card">
+    <span class="tag">JAVASCRIPT LESSON 2 · FUNCTIONS</span>
+    <h2>Reuse code with functions</h2>
+    <p>A function is a named set of instructions. You can run it whenever you need that action.</p>
+    <pre class="lesson-code"><code>function welcomePlayer(name) {
+  return "Welcome, " + name + "!";
+}
+
+const message = welcomePlayer("Nova");
+console.log(message);</code></pre>
+    <p><code>name</code> is a parameter: information the function receives. <code>return</code> sends a result back to the code that called the function.</p>
+    <p><strong>Mini task:</strong> Call <code>welcomePlayer</code> with a different name and predict the message.</p>
+  </div>
+  <div class="lesson-card">
+    <span class="tag">JAVASCRIPT LESSON 3 · EVENTS</span>
+    <h2>Make a button respond to a click</h2>
+    <p>Events let JavaScript react when a visitor does something, such as clicking a button.</p>
+    <pre class="lesson-code"><code>&lt;button id="helloButton"&gt;Say hello&lt;/button&gt;
+
+&lt;script&gt;
+  const button = document.querySelector("#helloButton");
+
+  button.addEventListener("click", function () {
+    alert("Hello, player!");
+  });
+&lt;/script&gt;</code></pre>
+    <p><code>querySelector</code> finds the button. <code>addEventListener</code> waits for a click and then runs the instructions inside the function.</p>
+    <p><strong>Remember:</strong> Put this script after the button in a simple HTML example, or wait until the page has loaded before selecting elements.</p>
+  </div>
   <h2>What's coming next?</h2>
   <div class="grid">
     <div class="tile"><div class="tile-icon">🎨</div><h3>CSS design</h3><p>Learn colours, spacing, layouts and responsive design.</p><span class="tag">LESSONS ADDED ABOVE</span></div>
-    <div class="tile"><div class="tile-icon">⚙️</div><h3>JavaScript</h3><p>Make buttons, menus and interactive features work.</p><span class="tag">UP NEXT</span></div>
+    <div class="tile"><div class="tile-icon">⚙️</div><h3>JavaScript</h3><p>Make buttons, menus and interactive features work.</p><span class="tag">LESSONS ADDED ABOVE</span></div>
     <div class="tile"><div class="tile-icon">🗄️</div><h3>Databases</h3><p>Understand how apps store accounts and information.</p><span class="tag">COMING LATER</span></div>
     <div class="tile"><div class="tile-icon">🔐</div><h3>Web security</h3><p>Learn privacy, safe authentication and responsible data handling.</p><span class="tag">COMING LATER</span></div>
     <div class="tile"><div class="tile-icon">🚀</div><h3>Publish a project</h3><p>Learn how to put a website online for others to visit.</p><span class="tag">COMING LATER</span></div>

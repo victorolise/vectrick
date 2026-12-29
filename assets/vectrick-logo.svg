@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">VECTRICK</title><desc id="desc">VECTRICK gaming and technology community logo with a purple and blue V emblem and the tagline Play Create Connect.</desc>
+<defs><linearGradient id="left" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e000ff"/><stop offset=".55" stop-color="#7c20f4"/><stop offset="1" stop-color="#3b0764"/></linearGradient><linearGradient id="right" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#12d8ed"/><stop offset=".5" stop-color="#087cf5"/><stop offset="1" stop-color="#1239c9"/></linearGradient><linearGradient id="word" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d900ff"/><stop offset=".48" stop-color="#f4f3ff"/><stop offset="1" stop-color="#13bdf8"/></linearGradient></defs>
+<g transform="translate(22 22) scale(.58)"><path fill="url(#left)" d="M44 92h160l104 143-42 59-79-108H91z"/><path fill="url(#left)" d="M94 214h72l174 210v-82L224 214z"/><path fill="url(#right)" d="M468 92H308L204 235l42 59 79-108h96z"/><path fill="url(#right)" d="M418 214h-72L172 424v-82l116-128z"/></g>
+<text x="370" y="183" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="900" letter-spacing="5" fill="url(#word)">VECTRICK</text>
+<path d="M376 225H1080" stroke="#51418b" stroke-width="2" opacity=".8"/>
+<text x="376" y="278" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="10" fill="#c8c5df">PLAY • CREATE • CONNECT</text>
+</svg>

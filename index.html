@@ -143,6 +143,31 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 #page-owner .owner-conversation-item:hover{border-color:#2dd4bf}
 
 
+/* Owner dashboard section switcher: distinct colours, one focused panel at a time */
+#page-owner .owner-dashboard-switcher{display:flex;gap:9px;overflow-x:auto;padding:7px 2px 13px;margin:18px 0 16px;scrollbar-width:thin;scrollbar-color:#66558c transparent}
+#page-owner .owner-switch{--section-rgb:139,92,246;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex:1 0 auto;min-width:112px;padding:12px 15px;border:1px solid rgba(var(--section-rgb),.28);border-radius:12px;background:rgba(var(--section-rgb),.075);color:rgba(var(--section-rgb),.95);font-size:12px;font-weight:750;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+#page-owner .owner-switch[data-owner-section="overview"]{--section-rgb:167,139,250}
+#page-owner .owner-switch[data-owner-section="members"]{--section-rgb:96,165,250}
+#page-owner .owner-switch[data-owner-section="messages"]{--section-rgb:45,212,191}
+#page-owner .owner-switch[data-owner-section="reports"]{--section-rgb:248,113,113}
+#page-owner .owner-switch[data-owner-section="warnings"]{--section-rgb:251,191,36}
+#page-owner .owner-switch:hover{transform:translateY(-1px);background:rgba(var(--section-rgb),.15);border-color:rgba(var(--section-rgb),.58)}
+#page-owner .owner-switch.active{color:#fff;background:rgba(var(--section-rgb),.23);border-color:rgba(var(--section-rgb),.82);box-shadow:0 0 0 1px rgba(var(--section-rgb),.15),0 8px 22px rgba(var(--section-rgb),.10)}
+#page-owner .owner-switch-icon{font-size:17px;line-height:1}
+#page-owner .owner-switch-badge{min-width:19px;height:19px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:99px;background:#ef4444;color:#fff;font-size:10px;font-weight:850}
+#page-owner .owner-switch-badge[hidden]{display:none}
+#page-owner .owner-dashboard-sections{min-height:240px}
+#page-owner .owner-dashboard-section[hidden]{display:none!important}
+#page-owner .owner-dashboard-section{--section-rgb:167,139,250;padding:4px;border:1px solid rgba(var(--section-rgb),.34);border-radius:18px;background:linear-gradient(145deg,rgba(var(--section-rgb),.13),rgba(13,16,31,.96) 42%);box-shadow:inset 0 1px rgba(255,255,255,.035);animation:ownerSectionIn .2s ease}
+#page-owner .owner-dashboard-section[data-owner-panel="members"]{--section-rgb:96,165,250}
+#page-owner .owner-dashboard-section[data-owner-panel="messages"]{--section-rgb:45,212,191}
+#page-owner .owner-dashboard-section[data-owner-panel="reports"]{--section-rgb:248,113,113}
+#page-owner .owner-dashboard-section[data-owner-panel="warnings"]{--section-rgb:251,191,36}
+#page-owner .owner-dashboard-section>.owner-section-card{margin:0!important;border-color:rgba(var(--section-rgb),.30);background:linear-gradient(145deg,rgba(var(--section-rgb),.09),rgba(15,18,31,.97) 65%)}
+#page-owner .owner-dashboard-section .eyebrow{color:rgb(var(--section-rgb))}
+@keyframes ownerSectionIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){#page-owner .owner-switch{min-width:104px;padding:11px 12px}#page-owner .owner-dashboard-section{padding:3px}#page-owner .owner-dashboard-switcher{margin-left:-2px;margin-right:-2px}}
+
 /* Make the main Home dashboard destinations easier to notice */
 #page-home .hero{
   position:relative;overflow:hidden;
@@ -799,64 +824,83 @@ h1 {
 <section class="page owner-dashboard-page" id="page-owner">
   <div class="eyebrow">VECTRICK CONTROL ROOM</div><h1>Owner <span class="gradient">dashboard.</span></h1><p class="muted">Founder tools for community activity, reports and member moderation.</p>
   <div class="admin-warning"><strong>Founder-only area.</strong> Report and warning records are private moderation data. Keep founder-only database access policies enabled and review them during every security check.</div>
-  <div class="admin-grid">
-    <div class="admin-stat"><span>REGISTERED MEMBERS</span><strong id="ownerMemberCount">—</strong><small>Accounts with a VECTRICK profile</small></div>
-    <div class="admin-stat"><span>ONLINE NOW</span><strong id="ownerOnlineCount">—</strong><small>Active in the last 2½ minutes</small></div>
-    <div class="admin-stat"><span>COMMUNITY POSTS LOADED</span><strong id="ownerPostCount">—</strong><small>Posts currently loaded in the community feed</small></div>
-    <div class="admin-stat"><span>PLATFORM REVENUE</span><strong>—</strong><small>No payments or sales are active</small></div>
-  </div>
-  <div class="panel" style="margin:18px 0">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div><span class="eyebrow">PLATFORM STATISTICS</span><h2 style="margin:7px 0 4px">Community activity</h2><p class="muted" style="font-size:12px;margin:0">Account totals and live activity estimates.</p></div>
-      <button class="primary-btn" type="button" onclick="loadOwnerStats()">Refresh statistics</button>
-    </div>
-    <p class="muted" id="ownerStatsUpdated" style="font-size:11px;margin:10px 0 0">Statistics load when the Owner dashboard opens.</p>
-  </div>
-  <div class="panel" style="margin:18px 0">
-    <span class="eyebrow">MEMBER MODERATION</span><h2 style="margin:7px 0 4px">Find a member</h2>
-    <p class="muted" style="font-size:12px">Search by username or display name to review their profile, posts, reports and warnings.</p>
-    <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <input id="ownerMemberSearch" class="field" style="flex:1;min-width:190px;margin:0" maxlength="40" placeholder="Enter username or display name" aria-label="Search members">
-      <button class="primary-btn" id="ownerMemberSearchButton" type="button" onclick="searchOwnerMembers()">Search members</button>
-    </div>
-    <div id="ownerMemberSearchResults" style="margin-top:13px"><div class="empty">Search for a member to see their moderation profile.</div></div>
-    <div id="ownerMemberDetails" style="margin-top:13px"></div>
-  </div>
-  <div class="panel" style="margin:18px 0">
-    <span class="eyebrow">PRIVATE OWNER MESSAGES</span><h2 style="margin:7px 0 4px">Member conversations</h2><p class="muted" style="font-size:12px">Only conversations you start are shown here. Each conversation is visible only to you and its selected member.</p>
-    <div id="ownerConversationList" class="owner-conversation-list"><div class="empty">No private conversations yet. Find a member above and send the first message.</div></div>
-    <div id="ownerChatPanel" style="margin-top:14px"><div class="empty">Choose a conversation to open your private chat.</div></div>
-  </div>
-  <div class="panel" style="margin:18px 0">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div><span class="eyebrow">MODERATION</span><h2 style="margin:7px 0 4px">Report inbox</h2><p class="muted" style="font-size:12px;margin:0">Private reports submitted by VECTRICK members.</p></div>
-      <button class="primary-btn" type="button" onclick="loadOwnerReports()">Refresh reports</button>
-    </div>
-    <div id="ownerReportsList" style="margin-top:15px"><div class="empty">Open the Owner dashboard to load reports.</div></div>
-  </div>
-  <div class="panel" style="margin:18px 0">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div><span class="eyebrow">MEMBER MODERATION</span><h2 style="margin:7px 0 4px">Warning history</h2><p class="muted" style="font-size:12px;margin:0">Private record of warnings issued to VECTRICK members.</p></div>
-      <button class="primary-btn" type="button" onclick="loadOwnerWarnings()">Refresh warning history</button>
-    </div>
-    <div id="ownerWarningsList" style="margin-top:15px"><div class="empty">Open the Owner dashboard to load warning history.</div></div>
-  </div>
-  <div class="two-col">
-    <div class="panel"><span class="eyebrow">MANAGEMENT</span><h2 style="margin:7px 0 4px">Platform controls</h2><p class="muted" style="font-size:12px">Some advanced controls are not available yet. Current moderation tools are listed above.</p>
-      <div class="admin-action"><div><strong>Member roles and account actions</strong><p>Changing roles or managing account access is not available yet.</p></div><button class="locked-btn" disabled>Planned</button></div>
-      <div class="admin-action"><div><strong>Advanced post actions</strong><p>Report review is available above; direct removal and other advanced actions are still planned.</p></div><button class="locked-btn" disabled>Planned</button></div>
-      <div class="admin-action"><div><strong>Leaderboard settings</strong><p>Leaderboard scoring and settings have not been built.</p></div><button class="locked-btn" disabled>Planned</button></div>
-      <div class="admin-action"><div><strong>Market management</strong><p>Product listings, seller tools and transactions have not been built.</p></div><button class="locked-btn" disabled>Planned</button></div>
-    </div>
-    <div class="panel"><span class="eyebrow">PROJECT STATUS</span><h2 style="margin:7px 0 4px">Build progress</h2><p class="muted" style="font-size:12px">A more accurate snapshot of what is already working and what remains.</p>
-      <p style="font-size:12px">✓ Public website and VECTRICK branding</p>
-      <p style="font-size:12px">✓ Supabase sign-in, profiles and community database</p>
-      <p style="font-size:12px">✓ Founder report inbox and member warnings</p>
-      <p style="font-size:12px">✓ Member search and moderation profiles</p>
-      <p style="font-size:12px">○ Complete database privacy and security review</p>
-      <p style="font-size:12px">○ Build learning lessons, marketplace and advanced owner controls</p>
-      <div class="notice">The core community features are connected. A full security review and the remaining platform sections are still unfinished.</div>
-    </div>
+  <nav class="owner-dashboard-switcher" aria-label="Owner dashboard sections">
+    <button type="button" class="owner-switch active" data-owner-section="overview" aria-pressed="true"><span class="owner-switch-icon">◈</span><span>Overview</span></button>
+    <button type="button" class="owner-switch" data-owner-section="members" aria-pressed="false"><span class="owner-switch-icon">♙</span><span>Members</span></button>
+    <button type="button" class="owner-switch" data-owner-section="messages" aria-pressed="false"><span class="owner-switch-icon">✉</span><span>Messages</span><span class="owner-switch-badge" id="ownerMessagesBadge" hidden>0</span></button>
+    <button type="button" class="owner-switch" data-owner-section="reports" aria-pressed="false"><span class="owner-switch-icon">⚑</span><span>Reports</span><span class="owner-switch-badge" id="ownerReportsBadge" hidden>0</span></button>
+    <button type="button" class="owner-switch" data-owner-section="warnings" aria-pressed="false"><span class="owner-switch-icon">△</span><span>Warnings</span></button>
+  </nav>
+  <div class="owner-dashboard-sections">
+    <section class="owner-dashboard-section active" data-owner-panel="overview" aria-label="Overview">
+      <div class="admin-grid">
+        <div class="admin-stat"><span>REGISTERED MEMBERS</span><strong id="ownerMemberCount">—</strong><small>Accounts with a VECTRICK profile</small></div>
+        <div class="admin-stat"><span>ONLINE NOW</span><strong id="ownerOnlineCount">—</strong><small>Active in the last 2½ minutes</small></div>
+        <div class="admin-stat"><span>COMMUNITY POSTS LOADED</span><strong id="ownerPostCount">—</strong><small>Posts currently loaded in the community feed</small></div>
+        <div class="admin-stat"><span>PLATFORM REVENUE</span><strong>—</strong><small>No payments or sales are active</small></div>
+      </div>
+      <div class="panel owner-section-card" style="margin:18px 0">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><span class="eyebrow">PLATFORM STATISTICS</span><h2 style="margin:7px 0 4px">Community activity</h2><p class="muted" style="font-size:12px;margin:0">Account totals and live activity estimates.</p></div>
+          <button class="primary-btn" type="button" onclick="loadOwnerStats()">Refresh statistics</button>
+        </div>
+        <p class="muted" id="ownerStatsUpdated" style="font-size:11px;margin:10px 0 0">Statistics load when the Owner dashboard opens.</p>
+      </div>
+      <div class="two-col">
+        <div class="panel owner-section-card"><span class="eyebrow">MANAGEMENT</span><h2 style="margin:7px 0 4px">Platform controls</h2><p class="muted" style="font-size:12px">Some advanced controls are not available yet. Current moderation tools are listed in their own sections.</p>
+          <div class="admin-action"><div><strong>Member roles and account actions</strong><p>Changing roles or managing account access is not available yet.</p></div><button class="locked-btn" disabled>Planned</button></div>
+          <div class="admin-action"><div><strong>Advanced post actions</strong><p>Report review is available in Reports; direct removal and other advanced actions are still planned.</p></div><button class="locked-btn" disabled>Planned</button></div>
+          <div class="admin-action"><div><strong>Leaderboard settings</strong><p>Leaderboard scoring and settings have not been built.</p></div><button class="locked-btn" disabled>Planned</button></div>
+          <div class="admin-action"><div><strong>Market management</strong><p>Product listings, seller tools and transactions have not been built.</p></div><button class="locked-btn" disabled>Planned</button></div>
+        </div>
+        <div class="panel owner-section-card"><span class="eyebrow">PROJECT STATUS</span><h2 style="margin:7px 0 4px">Build progress</h2><p class="muted" style="font-size:12px">A snapshot of what is already working and what remains.</p>
+          <p style="font-size:12px">✓ Public website and VECTRICK branding</p>
+          <p style="font-size:12px">✓ Supabase sign-in, profiles and community database</p>
+          <p style="font-size:12px">✓ Founder report inbox and member warnings</p>
+          <p style="font-size:12px">✓ Member search and moderation profiles</p>
+          <p style="font-size:12px">○ Complete database privacy and security review</p>
+          <p style="font-size:12px">○ Build learning lessons, marketplace and advanced owner controls</p>
+          <div class="notice">The core community features are connected. A full security review and the remaining platform sections are still unfinished.</div>
+        </div>
+      </div>
+    </section>
+    <section class="owner-dashboard-section" data-owner-panel="members" aria-label="Members" hidden>
+      <div class="panel owner-section-card">
+        <span class="eyebrow">MEMBER MODERATION</span><h2 style="margin:7px 0 4px">Find a member</h2>
+        <p class="muted" style="font-size:12px">Search by username or display name to review their profile, posts, reports and warnings.</p>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <input id="ownerMemberSearch" class="field" style="flex:1;min-width:190px;margin:0" maxlength="40" placeholder="Enter username or display name" aria-label="Search members">
+          <button class="primary-btn" id="ownerMemberSearchButton" type="button" onclick="searchOwnerMembers()">Search members</button>
+        </div>
+        <div id="ownerMemberSearchResults" style="margin-top:13px"><div class="empty">Search for a member to see their moderation profile.</div></div>
+        <div id="ownerMemberDetails" style="margin-top:13px"></div>
+      </div>
+    </section>
+    <section class="owner-dashboard-section" data-owner-panel="messages" aria-label="Messages" hidden>
+      <div class="panel owner-section-card">
+        <span class="eyebrow">PRIVATE OWNER MESSAGES</span><h2 style="margin:7px 0 4px">Member conversations</h2><p class="muted" style="font-size:12px">Only conversations you start are shown here. Each conversation is visible only to you and its selected member.</p>
+        <div id="ownerConversationList" class="owner-conversation-list"><div class="empty">No private conversations yet. Find a member and send the first message.</div></div>
+        <div id="ownerChatPanel" style="margin-top:14px"><div class="empty">Choose a conversation to open your private chat.</div></div>
+      </div>
+    </section>
+    <section class="owner-dashboard-section" data-owner-panel="reports" aria-label="Reports" hidden>
+      <div class="panel owner-section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><span class="eyebrow">MODERATION</span><h2 style="margin:7px 0 4px">Report inbox</h2><p class="muted" style="font-size:12px;margin:0">Private reports submitted by VECTRICK members.</p></div>
+          <button class="primary-btn" type="button" onclick="loadOwnerReports()">Refresh reports</button>
+        </div>
+        <div id="ownerReportsList" style="margin-top:15px"><div class="empty">Open the Owner dashboard to load reports.</div></div>
+      </div>
+    </section>
+    <section class="owner-dashboard-section" data-owner-panel="warnings" aria-label="Warnings" hidden>
+      <div class="panel owner-section-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><span class="eyebrow">MEMBER MODERATION</span><h2 style="margin:7px 0 4px">Warning history</h2><p class="muted" style="font-size:12px;margin:0">Private record of warnings issued to VECTRICK members.</p></div>
+          <button class="primary-btn" type="button" onclick="loadOwnerWarnings()">Refresh warning history</button>
+        </div>
+        <div id="ownerWarningsList" style="margin-top:15px"><div class="empty">Open the Owner dashboard to load warning history.</div></div>
+      </div>
+    </section>
   </div>
 </section>
 <section class="page" id="page-owner-messages">
@@ -1289,7 +1333,7 @@ async function updateReportStatus(reportId,status){
   if(!["reviewed","dismissed","action_taken"].includes(status))return;
   const {error}=await supabaseClient.from("post_reports").update({status}).eq("id",reportId);
   if(error){console.error("Report status update issue",error);toast("Could not update this report: "+error.message);return}
-  toast(status==="dismissed"?"Report dismissed.":"Report marked as "+status.replace("_"," ")+".");await loadOwnerReports();
+  toast(status==="dismissed"?"Report dismissed.":"Report marked as "+status.replace("_"," ")+".");await loadOwnerReports();await updateOwnerDashboardBadges();
 }
 let warningReportId=null,warningMemberId=null;
 function openWarningModal(reportId,memberId,memberName){
@@ -1308,7 +1352,7 @@ $("sendMemberWarning").addEventListener("click",async()=>{
   const {error}=await supabaseClient.from("member_warnings").insert({member_id:warningMemberId,issued_by:currentUser.id,report_id:warningReportId,reason,message:message||null});
   if(error){console.error("Warning issue error",error);$("warningModalMessage").textContent="Could not send warning: "+error.message;button.disabled=false;button.textContent="Send warning";return}
   if(warningReportId){const {error:statusError}=await supabaseClient.from("post_reports").update({status:"action_taken"}).eq("id",warningReportId);if(statusError)console.warn("Warning sent, but report status could not be updated",statusError);}
-  closeWarningModal();button.disabled=false;button.textContent="Send warning";toast("Warning sent privately to the member.");await loadOwnerReports();await loadOwnerWarnings();
+  closeWarningModal();button.disabled=false;button.textContent="Send warning";toast("Warning sent privately to the member.");await loadOwnerReports();await loadOwnerWarnings();await updateOwnerDashboardBadges();
 });
 async function loadMemberWarnings(){
   const container=$("memberWarningsList");if(!container)return;
@@ -1321,7 +1365,49 @@ async function loadMemberWarnings(){
   const unread=warnings.filter(w=>!w.read_at).map(w=>w.id);
   if(unread.length){const {error:readError}=await supabaseClient.from("member_warnings").update({read_at:new Date().toISOString()}).in("id",unread).eq("member_id",currentUser.id);if(readError)console.warn("Could not mark warnings as read",readError)}
 }
-function go(page){if((page==="community"||page==="saved")&&!currentUser){toast("Create a free account or sign in to access this section.");openAuth();return}if(page==="owner-messages"&&(!currentUser||isFounderAccount||!memberOwnerConversation)){toast("Private owner messages appear only after the founder contacts you.");page="home"}const isFounder=!!currentUser&&isFounderAccount;if(page==="learning"&&!currentUser)toast("Create a free account to use the Learning Lab.");if(page==="owner"&&!isFounder){page="home";toast("The Owner dashboard is only available to the founder account.");}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=$("page-"+page);if(target)target.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="learning")loadLearningEntries();if(page==="community")renderPosts();if(page==="saved")renderSavedPosts();if(page==="owner"){loadOwnerStats();loadOwnerConversations();loadOwnerReports();loadOwnerWarnings();if(ownerStatsInterval)clearInterval(ownerStatsInterval);ownerStatsInterval=setInterval(()=>{if(document.getElementById("page-owner")?.classList.contains("active"))loadOwnerStats()},30000)}else if(ownerStatsInterval){clearInterval(ownerStatsInterval);ownerStatsInterval=null}if(page==="profile")loadMemberWarnings();if(page==="owner-messages")loadMemberOwnerChat();if(ownerMessageInterval)clearInterval(ownerMessageInterval);if(currentUser)ownerMessageInterval=setInterval(()=>{if(isFounderAccount){if($("page-owner")?.classList.contains("active"))loadOwnerConversations()}else loadMemberOwnerConversation()},10000)}
+function setOwnerDashboardSection(section){
+  if(!currentUser||!isFounderAccount)return;
+  const valid=["overview","members","messages","reports","warnings"];
+  if(!valid.includes(section))section="overview";
+  document.querySelectorAll("#page-owner .owner-dashboard-section").forEach(panel=>{
+    const active=panel.dataset.ownerPanel===section;
+    panel.hidden=!active;
+    panel.classList.toggle("active",active);
+  });
+  document.querySelectorAll("#page-owner .owner-switch").forEach(button=>{
+    const active=button.dataset.ownerSection===section;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  if(section==="messages")loadOwnerConversations();
+  if(section==="reports")loadOwnerReports();
+  if(section==="warnings")loadOwnerWarnings();
+}
+document.querySelectorAll("#page-owner .owner-switch").forEach(button=>button.addEventListener("click",()=>setOwnerDashboardSection(button.dataset.ownerSection)));
+async function updateOwnerDashboardBadges(){
+  if(!currentUser||!isFounderAccount)return;
+  const reportsBadge=$("ownerReportsBadge"),messagesBadge=$("ownerMessagesBadge");
+  try{
+    const [reportsResult,messagesResult]=await Promise.all([
+      supabaseClient.from("post_reports").select("id",{count:"exact",head:true}).eq("status","pending"),
+      supabaseClient.from("owner_messages").select("id",{count:"exact",head:true}).neq("sender_id",currentUser.id).is("read_at",null)
+    ]);
+    if(currentUser==null||!isFounderAccount)return;
+    if(reportsBadge&&!reportsResult.error){
+      const count=reportsResult.count||0;
+      reportsBadge.textContent=count>99?"99+":String(count);
+      reportsBadge.hidden=count===0;
+      reportsBadge.setAttribute("aria-label",count+" pending reports");
+    }
+    if(messagesBadge&&!messagesResult.error){
+      const count=messagesResult.count||0;
+      messagesBadge.textContent=count>99?"99+":String(count);
+      messagesBadge.hidden=count===0;
+      messagesBadge.setAttribute("aria-label",count+" unread messages");
+    }
+  }catch(error){console.warn("Owner dashboard notification badges could not be refreshed",error)}
+}
+function go(page){if((page==="community"||page==="saved")&&!currentUser){toast("Create a free account or sign in to access this section.");openAuth();return}if(page==="owner-messages"&&(!currentUser||isFounderAccount||!memberOwnerConversation)){toast("Private owner messages appear only after the founder contacts you.");page="home"}const isFounder=!!currentUser&&isFounderAccount;if(page==="learning"&&!currentUser)toast("Create a free account to use the Learning Lab.");if(page==="owner"&&!isFounder){page="home";toast("The Owner dashboard is only available to the founder account.");}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=$("page-"+page);if(target)target.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="learning")loadLearningEntries();if(page==="community")renderPosts();if(page==="saved")renderSavedPosts();if(page==="owner"){setOwnerDashboardSection("overview");loadOwnerStats();loadOwnerConversations();loadOwnerReports();loadOwnerWarnings();updateOwnerDashboardBadges();if(ownerStatsInterval)clearInterval(ownerStatsInterval);ownerStatsInterval=setInterval(()=>{if(document.getElementById("page-owner")?.classList.contains("active")){loadOwnerStats();updateOwnerDashboardBadges()}},30000)}else if(ownerStatsInterval){clearInterval(ownerStatsInterval);ownerStatsInterval=null}if(page==="profile")loadMemberWarnings();if(page==="owner-messages")loadMemberOwnerChat();if(ownerMessageInterval)clearInterval(ownerMessageInterval);if(currentUser)ownerMessageInterval=setInterval(()=>{if(isFounderAccount){if($("page-owner")?.classList.contains("active")){loadOwnerConversations();updateOwnerDashboardBadges()}}else loadMemberOwnerConversation()},10000)}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.addEventListener("click",event=>{
   const discoverButton=event.target.closest("[data-discover-page]");

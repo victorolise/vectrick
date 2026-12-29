@@ -2194,7 +2194,14 @@ $("saveRecoveredPassword").addEventListener("click",async()=>{
   button.textContent="Saving...";
   $("recoveryMessage").textContent="Updating your password...";
   try{
+    const {data:before,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    const userId=before.session?.user?.id;
+    if(!userId){$("recoveryMessage").textContent="Your password reset session has expired. Please request a new reset link.";return}
     const {error}=await supabaseClient.auth.updateUser({password});
+    const {data:after,error:afterError}=await supabaseClient.auth.getSession();
+    if(afterError)throw afterError;
+    if(after.session?.user?.id!==userId)return;
     if(error){$("recoveryMessage").textContent=error.message;return}
     $("recoveryNewPassword").value="";
     $("recoveryConfirmPassword").value="";
@@ -2247,6 +2254,9 @@ $("changeAccountPassword").addEventListener("click",async()=>{
   button.textContent="Updating...";
   try{
     const {error}=await supabaseClient.auth.updateUser({password,current_password:currentPassword});
+    const {data:afterUpdate,error:afterUpdateError}=await supabaseClient.auth.getSession();
+    if(afterUpdateError)throw afterUpdateError;
+    if(afterUpdate.session?.user?.id!==signedInUser.id||currentUser?.id!==signedInUser.id)return;
     if(error){
       console.error("Password update issue",error);
       toast("Password update failed: "+(error.message||"Unknown error. Please try again."));

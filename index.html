@@ -611,6 +611,18 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .owner-message-edit-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:7px}
 .owner-message-edit-actions .btn{padding:6px 11px;font-size:12px}
 .owner-message-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.owner-delete-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(3,5,15,.76);backdrop-filter:blur(8px);animation:ownerDeleteFade .16s ease-out}
+.owner-delete-dialog{width:min(100%,420px);padding:25px;border:1px solid rgba(167,139,250,.28);border-radius:18px;background:linear-gradient(145deg,#17152d,#101827 78%);box-shadow:0 24px 80px rgba(0,0,0,.5);color:var(--text);animation:ownerDeleteRise .18s ease-out}
+.owner-delete-icon{width:38px;height:38px;display:grid;place-items:center;margin-bottom:14px;border-radius:12px;background:rgba(248,113,113,.13);border:1px solid rgba(248,113,113,.3);color:#fca5a5;font-size:21px;font-weight:800}
+.owner-delete-dialog h3{margin:0 0 8px;font-size:18px}
+.owner-delete-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.owner-delete-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:23px}
+.owner-delete-actions .btn{min-height:38px;padding:8px 13px}
+.owner-delete-actions .btn.danger{background:#b91c1c;border:1px solid #ef4444;color:#fff}
+.owner-delete-actions .btn.danger:hover{background:#991b1b}
+@keyframes ownerDeleteFade{from{opacity:0}to{opacity:1}}
+@keyframes ownerDeleteRise{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.owner-delete-overlay,.owner-delete-dialog{animation:none}}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -1150,8 +1162,23 @@ async function saveOwnerMessageEdit(messageId,panel,view,conversationId){
   toast("Message updated.");
   if(view==="owner")await openOwnerChat(conversationId);else await loadMemberOwnerChat();
 }
+function showOwnerDeleteConfirmation(){
+  return new Promise(resolve=>{
+    const overlay=document.createElement("div");
+    overlay.className="owner-delete-overlay";
+    overlay.innerHTML='<section class="owner-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="ownerDeleteTitle" aria-describedby="ownerDeleteDescription"><div class="owner-delete-icon">!</div><h3 id="ownerDeleteTitle">Delete this message?</h3><p id="ownerDeleteDescription">This message will be permanently deleted from this conversation. This action cannot be undone.</p><div class="owner-delete-actions"><button type="button" class="btn secondary" data-owner-delete-cancel>Cancel</button><button type="button" class="btn danger" data-owner-delete-confirm>Delete message</button></div></section>';
+    const finish=value=>{overlay.remove();document.removeEventListener("keydown",onKey);resolve(value)};
+    const onKey=event=>{if(event.key==="Escape")finish(false)};
+    overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false)});
+    overlay.querySelector("[data-owner-delete-cancel]").addEventListener("click",()=>finish(false));
+    overlay.querySelector("[data-owner-delete-confirm]").addEventListener("click",()=>finish(true));
+    document.addEventListener("keydown",onKey);
+    document.body.appendChild(overlay);
+    overlay.querySelector("[data-owner-delete-cancel]").focus();
+  });
+}
 async function deleteOwnerMessage(messageId,view,conversationId){
-  if(!currentUser||!confirm("Delete this message? This cannot be undone."))return;
+  if(!currentUser||!await showOwnerDeleteConfirmation())return;
   const userId=currentUser.id;
   const {data,error}=await supabaseClient.from("owner_messages").delete().eq("id",messageId).eq("sender_id",userId).select("id").maybeSingle();
   if(currentUser?.id!==userId)return;

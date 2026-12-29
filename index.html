@@ -154,6 +154,31 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 
 
 /* Owner dashboard section switcher: distinct colours, one focused panel at a time */
+#page-owner .owner-switch[data-owner-section="notebook"]{--section-rgb:192,132,252}
+#page-owner .owner-dashboard-section[data-owner-panel="notebook"]{--section-rgb:192,132,252}
+.owner-notebook-heading,.owner-notebook-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.owner-note-form{display:grid;gap:8px;margin-top:18px;padding:16px;border:1px solid rgba(192,132,252,.24);border-radius:14px;background:rgba(168,85,247,.055)}
+.owner-note-form label{font-size:12px;font-weight:700;color:#ddd6fe;margin-top:4px}
+.owner-note-form input,.owner-note-form textarea,.owner-note-form select{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:rgba(7,10,22,.72);color:var(--text);padding:11px 12px;font:inherit;font-size:13px;outline:none}
+.owner-note-form input:focus,.owner-note-form textarea:focus,.owner-note-form select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+.owner-note-form textarea{resize:vertical;min-height:90px}
+.owner-note-form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:5px}
+.owner-notebook-list-heading{margin:22px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.owner-notes-list{display:grid;gap:10px}
+.owner-note-item{padding:14px;border:1px solid rgba(192,132,252,.19);border-radius:13px;background:linear-gradient(115deg,rgba(168,85,247,.07),rgba(15,18,31,.78))}
+.owner-note-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.owner-note-title{font-size:13px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.owner-note-status{display:inline-flex;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(167,139,250,.14);color:#ddd6fe}
+.owner-note-status[data-status="in_progress"]{background:rgba(96,165,250,.14);color:#bfdbfe}
+.owner-note-status[data-status="done"]{background:rgba(52,211,153,.13);color:#a7f3d0}
+.owner-note-body{margin:9px 0 0;color:var(--muted);font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.owner-note-meta{margin-top:9px;color:var(--muted);font-size:10px}
+.owner-note-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.owner-note-actions button{font-size:11px;padding:7px 10px}
+.owner-note-delete-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;border-radius:10px;background:rgba(248,113,113,.08);color:#fecaca;font-size:11px}
+.owner-note-delete-confirm button:last-child{background:#991b1b;color:white;border:1px solid #ef4444}
+@media(max-width:620px){.owner-note-form-actions button{flex:1}.owner-notebook-list-heading button{width:auto}}
+
 #page-owner .owner-switch[data-owner-section="updates"]{--section-rgb:129,140,248}
 #page-owner .owner-dashboard-section[data-owner-panel="updates"]{--section-rgb:129,140,248}
 .owner-updates-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -900,6 +925,7 @@ h1 {
     <button type="button" class="owner-switch" data-owner-section="reports" aria-pressed="false"><span class="owner-switch-icon">⚑</span><span>Reports</span><span class="owner-switch-badge" id="ownerReportsBadge" hidden>0</span></button>
     <button type="button" class="owner-switch" data-owner-section="warnings" aria-pressed="false"><span class="owner-switch-icon">△</span><span>Warnings</span></button>
     <button type="button" class="owner-switch" data-owner-section="updates" aria-pressed="false"><span class="owner-switch-icon">↻</span><span>Updates</span></button>
+    <button type="button" class="owner-switch" data-owner-section="notebook" aria-pressed="false"><span class="owner-switch-icon">▤</span><span>Notebook</span></button>
   </nav>
   <div class="owner-dashboard-sections">
     <section class="owner-dashboard-section active" data-owner-panel="overview" aria-label="Overview">
@@ -981,6 +1007,25 @@ h1 {
         <p id="ownerUpdatesStatus" class="muted" style="font-size:11px;margin:13px 0">Updates load when this section opens.</p>
         <div id="ownerUpdatesList"><div class="empty">Open Updates &amp; History to load the project record.</div></div>
       </div>
+    <section class="owner-dashboard-section" data-owner-panel="notebook" aria-label="Project notebook" hidden>
+      <div class="panel owner-section-card owner-notebook-card">
+        <div class="owner-notebook-heading">
+          <div><span class="eyebrow">FOUNDER WORKSPACE</span><h2 style="margin:7px 0 4px">Project notebook</h2><p class="muted" style="font-size:12px;margin:0">Keep ideas, fixes and future improvements here so nothing gets lost.</p></div>
+        </div>
+        <form id="ownerNoteForm" class="owner-note-form" onsubmit="saveOwnerNote(event)">
+          <label for="ownerNoteTitle">Note title</label>
+          <input id="ownerNoteTitle" maxlength="160" required placeholder="e.g. Improve the Discover page">
+          <label for="ownerNoteBody">Details / what needs updating</label>
+          <textarea id="ownerNoteBody" rows="4" maxlength="10000" placeholder="Write the idea, bug, feature or details to remember..."></textarea>
+          <label for="ownerNoteStatus">Progress</label>
+          <select id="ownerNoteStatus"><option value="planned">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select>
+          <div class="owner-note-form-actions"><button class="primary-btn" id="ownerNoteSaveButton" type="submit">＋ Save note</button><button class="btn secondary" id="ownerNoteCancelButton" type="button" onclick="cancelOwnerNoteEdit()" hidden>Cancel edit</button></div>
+          <p id="ownerNoteFormStatus" class="muted" style="font-size:11px;margin:0"></p>
+        </form>
+        <div class="owner-notebook-list-heading"><div><h3 style="margin:0">Saved notes</h3><p class="muted" style="font-size:11px;margin:4px 0 0">Only your founder account can see and manage these notes.</p></div><button type="button" class="btn secondary" onclick="loadOwnerNotes(true)">↻ Refresh</button></div>
+        <div id="ownerNotesList"><div class="empty">Your saved notes will appear here.</div></div>
+      </div>
+    </section>
     </section>
   </div>
 </section>
@@ -1535,6 +1580,92 @@ async function loadMemberWarnings(){
   const unread=warnings.filter(w=>!w.read_at).map(w=>w.id);
   if(unread.length){const {error:readError}=await supabaseClient.from("member_warnings").update({read_at:new Date().toISOString()}).in("id",unread).eq("member_id",userId);if(currentUser?.id!==userId||sequence!==memberWarningsLoadSequence)return;if(readError)console.warn("Could not mark warnings as read",readError)}
 }
+let ownerNoteEditingId=null;
+let ownerNoteDeletePendingId=null;
+let ownerNotesLoadSequence=0;
+let ownerNotesCache=[];
+function resetOwnerNoteForm(){
+  ownerNoteEditingId=null;
+  const form=$("ownerNoteForm");if(form)form.reset();
+  if($("ownerNoteStatus"))$("ownerNoteStatus").value="planned";
+  if($("ownerNoteSaveButton"))$("ownerNoteSaveButton").textContent="＋ Save note";
+  if($("ownerNoteCancelButton"))$("ownerNoteCancelButton").hidden=true;
+  if($("ownerNoteFormStatus"))$("ownerNoteFormStatus").textContent="";
+}
+function cancelOwnerNoteEdit(){resetOwnerNoteForm()}
+async function loadOwnerNotes(force=false){
+  if(!currentUser||!isFounderAccount)return;
+  const list=$("ownerNotesList");if(!list)return;
+  const userId=currentUser.id,sequence=++ownerNotesLoadSequence;
+  if(force||!list.dataset.loaded)list.innerHTML='<div class="empty">Loading your saved notes...</div>';
+  const {data,error}=await supabaseClient.from("owner_update_notes").select("id,title,body,status,created_at,updated_at").order("updated_at",{ascending:false}).limit(300);
+  if(currentUser?.id!==userId||!isFounderAccount||sequence!==ownerNotesLoadSequence)return;
+  if(error){console.error("Owner notes could not be loaded",error);if(!list.dataset.loaded)list.innerHTML='<div class="empty">Could not load your notebook. Please refresh.</div>';return}
+  ownerNotesCache=data||[];
+  renderOwnerNotes();
+  list.dataset.loaded="true";
+}
+function renderOwnerNotes(){
+  const list=$("ownerNotesList");if(!list)return;
+  if(!ownerNotesCache.length){list.innerHTML='<div class="empty">Your notebook is empty. Add your first idea or update above.</div>';return}
+  const labels={planned:"To do",in_progress:"In progress",done:"Completed"};
+  list.innerHTML='<div class="owner-notes-list">'+ownerNotesCache.map(note=>{
+    const id=escapeHTML(note.id),title=escapeHTML(note.title),body=escapeHTML(note.body||"");
+    const status=["planned","in_progress","done"].includes(note.status)?note.status:"planned";
+    const date=new Date(note.updated_at||note.created_at);
+    const dateText=Number.isNaN(date.getTime())?"Date unavailable":"Updated "+date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+    const pending=ownerNoteDeletePendingId===note.id;
+    return '<article class="owner-note-item" data-owner-note="'+id+'"><div class="owner-note-top"><div class="owner-note-title">'+title+'</div><span class="owner-note-status" data-status="'+status+'">'+labels[status]+'</span></div>'+(body?'<p class="owner-note-body">'+body+'</p>':'')+'<div class="owner-note-meta">'+escapeHTML(dateText)+'</div>'+(pending?'<div class="owner-note-delete-confirm"><span>Delete this note permanently?</span><button type="button" class="btn" data-note-delete-confirm="'+id+'">Delete note</button><button type="button" class="btn secondary" data-note-delete-cancel>Cancel</button></div>':'<div class="owner-note-actions"><button type="button" class="btn secondary" data-note-edit="'+id+'">✎ Edit</button><button type="button" class="btn secondary" data-note-delete="'+id+'">Delete</button></div>')+'</article>';
+  }).join("")+'</div>';
+}
+async function saveOwnerNote(event){
+  event?.preventDefault();
+  if(!currentUser||!isFounderAccount)return;
+  const userId=currentUser.id,title=$("ownerNoteTitle")?.value.trim()||"",body=$("ownerNoteBody")?.value||"",status=$("ownerNoteStatus")?.value||"planned";
+  const feedback=$("ownerNoteFormStatus"),button=$("ownerNoteSaveButton");
+  if(!title){if(feedback)feedback.textContent="Please add a title for this note.";return}
+  if(title.length>160||body.length>10000||!["planned","in_progress","done"].includes(status)){if(feedback)feedback.textContent="Please check the note details and try again.";return}
+  const editingId=ownerNoteEditingId;
+  if(button){button.disabled=true;button.textContent=editingId?"Saving changes...":"Saving note..."}
+  const payload={title,body,status,updated_at:new Date().toISOString()};
+  const result=editingId
+    ?await supabaseClient.from("owner_update_notes").update(payload).eq("id",editingId).select("id").maybeSingle()
+    :await supabaseClient.from("owner_update_notes").insert({...payload,created_by:userId}).select("id").maybeSingle();
+  if(currentUser?.id!==userId||!isFounderAccount)return;
+  if(result.error||!result.data){console.error("Owner note save failed",result.error);if(feedback)feedback.textContent="Could not save this note. Please try again.";if(button){button.disabled=false;button.textContent=editingId?"Save changes":"＋ Save note"}return}
+  resetOwnerNoteForm();ownerNoteDeletePendingId=null;
+  if(feedback)feedback.textContent="Note saved.";
+  await loadOwnerNotes(true);
+}
+function beginOwnerNoteEdit(noteId){
+  const note=ownerNotesCache.find(item=>item.id===noteId);if(!note)return;
+  ownerNoteEditingId=noteId;
+  $("ownerNoteTitle").value=note.title;$("ownerNoteBody").value=note.body||"";
+  $("ownerNoteStatus").value=note.status||"planned";
+  $("ownerNoteSaveButton").textContent="Save changes";$("ownerNoteCancelButton").hidden=false;
+  $("ownerNoteFormStatus").textContent="Editing note — save your changes when ready.";
+  $("ownerNoteTitle").focus();$("ownerNoteForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function deleteOwnerNote(noteId){
+  if(!currentUser||!isFounderAccount)return;
+  const userId=currentUser.id;
+  const {data,error}=await supabaseClient.from("owner_update_notes").delete().eq("id",noteId).select("id").maybeSingle();
+  if(currentUser?.id!==userId||!isFounderAccount)return;
+  if(error||!data){console.error("Owner note delete failed",error);toast("Could not delete that note. Please try again.");return}
+  if(ownerNoteEditingId===noteId)resetOwnerNoteForm();
+  ownerNoteDeletePendingId=null;toast("Note deleted.");await loadOwnerNotes(true);
+}
+function wireOwnerNoteList(){
+  const list=$("ownerNotesList");if(!list||list.dataset.wired==="true")return;
+  list.dataset.wired="true";
+  list.addEventListener("click",async event=>{
+    const edit=event.target.closest("[data-note-edit]");if(edit){beginOwnerNoteEdit(edit.dataset.noteEdit);return}
+    const remove=event.target.closest("[data-note-delete]");if(remove){ownerNoteDeletePendingId=remove.dataset.noteDelete;renderOwnerNotes();return}
+    const confirmDelete=event.target.closest("[data-note-delete-confirm]");if(confirmDelete){await deleteOwnerNote(confirmDelete.dataset.noteDeleteConfirm);return}
+    if(event.target.closest("[data-note-delete-cancel]")){ownerNoteDeletePendingId=null;renderOwnerNotes()}
+  });
+}
+wireOwnerNoteList();
 async function loadOwnerUpdates(force=false){
   if(!currentUser||!isFounderAccount)return;
   const list=$("ownerUpdatesList"),status=$("ownerUpdatesStatus");
@@ -1577,7 +1708,7 @@ async function loadOwnerUpdates(force=false){
 }
 function setOwnerDashboardSection(section){
   if(!currentUser||!isFounderAccount)return;
-  const valid=["overview","members","messages","reports","warnings","updates"];
+  const valid=["overview","members","messages","reports","warnings","updates","notebook"];
   if(!valid.includes(section))section="overview";
   document.querySelectorAll("#page-owner .owner-dashboard-section").forEach(panel=>{
     const active=panel.dataset.ownerPanel===section;
@@ -1593,6 +1724,7 @@ function setOwnerDashboardSection(section){
   if(section==="reports")loadOwnerReports();
   if(section==="warnings")loadOwnerWarnings();
   if(section==="updates")loadOwnerUpdates();
+  if(section==="notebook")loadOwnerNotes();
 }
 document.querySelectorAll("#page-owner .owner-switch").forEach(button=>button.addEventListener("click",()=>setOwnerDashboardSection(button.dataset.ownerSection)));
 async function updateOwnerDashboardBadges(){

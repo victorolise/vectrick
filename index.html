@@ -1359,9 +1359,10 @@ async function loadOwnerWarnings(){
 async function updateReportStatus(reportId,status){
   if(!currentUser||!isFounderAccount){toast("Only the founder can manage reports.");return}
   if(!["reviewed","dismissed","action_taken"].includes(status))return;
-  const {error}=await supabaseClient.from("post_reports").update({status}).eq("id",reportId);
+  const userId=currentUser.id,{error}=await supabaseClient.from("post_reports").update({status}).eq("id",reportId);
+  if(currentUser?.id!==userId||!isFounderAccount)return;
   if(error){console.error("Report status update issue",error);toast("Could not update this report: "+error.message);return}
-  toast(status==="dismissed"?"Report dismissed.":"Report marked as "+status.replace("_"," ")+".");await loadOwnerReports();await updateOwnerDashboardBadges();
+  toast(status==="dismissed"?"Report dismissed.":"Report marked as "+status.replace("_"," ")+".");await loadOwnerReports();if(currentUser?.id===userId&&isFounderAccount)await updateOwnerDashboardBadges();
 }
 let warningReportId=null,warningMemberId=null;
 function openWarningModal(reportId,memberId,memberName){
@@ -1374,24 +1375,27 @@ $("cancelWarning").addEventListener("click",closeWarningModal);
 $("warningModal").addEventListener("click",event=>{if(event.target===$("warningModal"))closeWarningModal()});
 $("sendMemberWarning").addEventListener("click",async()=>{
   if(!currentUser||!isFounderAccount||!warningMemberId)return;
-  const reason=$("warningReason").value.trim(),message=$("warningMessage").value.trim();
+  const userId=currentUser.id,memberId=warningMemberId,reportId=warningReportId,reason=$("warningReason").value.trim(),message=$("warningMessage").value.trim();
   if(reason.length<3){$("warningModalMessage").textContent="Please enter a clear reason for this warning.";return}
   const button=$("sendMemberWarning");button.disabled=true;button.textContent="Sending...";
-  const {error}=await supabaseClient.from("member_warnings").insert({member_id:warningMemberId,issued_by:currentUser.id,report_id:warningReportId,reason,message:message||null});
+  const {error}=await supabaseClient.from("member_warnings").insert({member_id:memberId,issued_by:userId,report_id:reportId,reason,message:message||null});
+  if(currentUser?.id!==userId||!isFounderAccount)return;
   if(error){console.error("Warning issue error",error);$("warningModalMessage").textContent="Could not send warning: "+error.message;button.disabled=false;button.textContent="Send warning";return}
-  if(warningReportId){const {error:statusError}=await supabaseClient.from("post_reports").update({status:"action_taken"}).eq("id",warningReportId);if(statusError)console.warn("Warning sent, but report status could not be updated",statusError);}
-  closeWarningModal();button.disabled=false;button.textContent="Send warning";toast("Warning sent privately to the member.");await loadOwnerReports();await loadOwnerWarnings();await updateOwnerDashboardBadges();
+  if(reportId){const {error:statusError}=await supabaseClient.from("post_reports").update({status:"action_taken"}).eq("id",reportId);if(currentUser?.id!==userId||!isFounderAccount)return;if(statusError)console.warn("Warning sent, but report status could not be updated",statusError);}
+  closeWarningModal();button.disabled=false;button.textContent="Send warning";toast("Warning sent privately to the member.");await loadOwnerReports();if(currentUser?.id!==userId||!isFounderAccount)return;await loadOwnerWarnings();if(currentUser?.id===userId&&isFounderAccount)await updateOwnerDashboardBadges();
 });
+let memberWarningsLoadSequence=0;
 async function loadMemberWarnings(){
-  const container=$("memberWarningsList");if(!container)return;
+  const sequence=++memberWarningsLoadSequence,container=$("memberWarningsList");if(!container)return;
   if(!currentUser){container.innerHTML='<div class="empty">Sign in to view any account notices.</div>';return}
-  container.innerHTML='<div class="empty">Loading account notices...</div>';
-  const {data:warnings,error}=await supabaseClient.from("member_warnings").select("id,reason,message,created_at,read_at").eq("member_id",currentUser.id).order("created_at",{ascending:false});
+  const userId=currentUser.id;container.innerHTML='<div class="empty">Loading account notices...</div>';
+  const {data:warnings,error}=await supabaseClient.from("member_warnings").select("id,reason,message,created_at,read_at").eq("member_id",userId).order("created_at",{ascending:false});
+  if(sequence!==memberWarningsLoadSequence||currentUser?.id!==userId)return;
   if(error){console.error("Member warnings could not be loaded",error);container.innerHTML='<div class="empty">Could not load account notices. Please refresh.</div>';return}
   if(!warnings?.length){container.innerHTML='<div class="empty">You have no account warnings. Keep following the community guidelines.</div>';return}
   container.innerHTML=warnings.map(w=>'<article class="owner-report-card"><h3>Community warning</h3><div class="owner-report-meta">'+escapeHTML(timeAgo(w.created_at))+'</div><p><strong>Reason:</strong> '+escapeHTML(w.reason)+'</p>'+(w.message?'<p>'+escapeHTML(w.message)+'</p>':'')+'</article>').join("");
   const unread=warnings.filter(w=>!w.read_at).map(w=>w.id);
-  if(unread.length){const {error:readError}=await supabaseClient.from("member_warnings").update({read_at:new Date().toISOString()}).in("id",unread).eq("member_id",currentUser.id);if(readError)console.warn("Could not mark warnings as read",readError)}
+  if(unread.length){const {error:readError}=await supabaseClient.from("member_warnings").update({read_at:new Date().toISOString()}).in("id",unread).eq("member_id",userId);if(currentUser?.id!==userId||sequence!==memberWarningsLoadSequence)return;if(readError)console.warn("Could not mark warnings as read",readError)}
 }
 function setOwnerDashboardSection(section){
   if(!currentUser||!isFounderAccount)return;
@@ -2095,9 +2099,10 @@ $("saveLearningEntry").addEventListener("click",async()=>{
   const visibility=$("learningVisibility").value;
   if(!title){toast("Add a short title for your practice.");$("learningTitle").focus();return}
   if(!reflection&&!codeText.trim()){toast("Write what you learned or add some practice code.");$("learningReflection").focus();return}
-  const button=$("saveLearningEntry");
+  const userId=currentUser.id,button=$("saveLearningEntry");
   button.disabled=true;button.textContent="Saving...";
-  const {error}=await supabaseClient.from("learning_entries").insert({user_id:currentUser.id,title,reflection,code_text:codeText,language,visibility});
+  const {error}=await supabaseClient.from("learning_entries").insert({user_id:userId,title,reflection,code_text:codeText,language,visibility});
+  if(currentUser?.id!==userId)return;
   button.disabled=false;button.textContent="Save my practice";
   if(error){console.error("Learning Lab save issue",error);toast("Could not save your practice. Check that the Learning Lab SQL has been run.");return}
   $("learningTitle").value="";$("learningReflection").value="";$("learningCode").value="";
@@ -2203,7 +2208,7 @@ $("saveRecoveredPassword").addEventListener("click",async()=>{
     button.textContent="Save new password";
   }
 });
-$("saveProfile").addEventListener("click",async()=>{if(!currentUser){toast("Please sign in to save your profile.");openAuth();return}const newUsername=$("profileUsername").value.trim().replace(/^@/,"");if(!/^[A-Za-z0-9_]{3,20}$/.test(newUsername)){toast("Username must be 3–20 characters using only letters, numbers or underscores.");$("profileUsername").focus();return}const button=$("saveProfile");button.disabled=true;button.textContent="Saving...";const newBio=$("profileBio").value.trim();const newInterests=$("profileInterests").value.trim();const newCountry=$("profileCountry").value.trim();const newFavouriteGame=$("profileFavouriteGame").value.trim();const newActivityVisibility=$("profileActivityVisibility").value;const {error}=await supabaseClient.from("profiles").update({display_name:displayName,username:newUsername,bio:newBio,interests:newInterests,country:newCountry,favourite_game:newFavouriteGame,activity_visibility:newActivityVisibility}).eq("id",currentUser.id);button.disabled=false;button.textContent="Save profile";if(error){console.error("Profile save issue",error);if(error.code==="23505"){toast("That username is already taken. Please choose another.");$("profileUsername").focus()}else if(error.code==="23514"){toast("Choose a username with 3–20 letters, numbers or underscores.")}else{toast("Could not save your profile. Please try again.")}return}profileUsername=newUsername;profileBio=newBio;profileInterests=newInterests;profileCountry=newCountry;profileFavouriteGame=newFavouriteGame;profileActivityVisibility=newActivityVisibility;$("profileUsername").value=profileUsername;updateUser();toast("Your profile has been saved!")});
+$("saveProfile").addEventListener("click",async()=>{if(!currentUser){toast("Please sign in to save your profile.");openAuth();return}const userId=currentUser.id,newUsername=$("profileUsername").value.trim().replace(/^@/,"");if(!/^[A-Za-z0-9_]{3,20}$/.test(newUsername)){toast("Username must be 3–20 characters using only letters, numbers or underscores.");$("profileUsername").focus();return}const button=$("saveProfile");button.disabled=true;button.textContent="Saving...";const newBio=$("profileBio").value.trim();const newInterests=$("profileInterests").value.trim();const newCountry=$("profileCountry").value.trim();const newFavouriteGame=$("profileFavouriteGame").value.trim();const newActivityVisibility=$("profileActivityVisibility").value;const {error}=await supabaseClient.from("profiles").update({display_name:displayName,username:newUsername,bio:newBio,interests:newInterests,country:newCountry,favourite_game:newFavouriteGame,activity_visibility:newActivityVisibility}).eq("id",userId);if(currentUser?.id!==userId)return;button.disabled=false;button.textContent="Save profile";if(error){console.error("Profile save issue",error);if(error.code==="23505"){toast("That username is already taken. Please choose another.");$("profileUsername").focus()}else if(error.code==="23514"){toast("Choose a username with 3–20 letters, numbers or underscores.")}else{toast("Could not save your profile. Please try again.")}return}profileUsername=newUsername;profileBio=newBio;profileInterests=newInterests;profileCountry=newCountry;profileFavouriteGame=newFavouriteGame;profileActivityVisibility=newActivityVisibility;$("profileUsername").value=profileUsername;updateUser();toast("Your profile has been saved!")});
 $("changeAccountPassword").addEventListener("click",async()=>{
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError){

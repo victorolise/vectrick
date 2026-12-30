@@ -708,6 +708,33 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 #page-tech .lesson-card[id]{scroll-margin-top:24px}
 @media(max-width:620px){.tech-topic-nav{gap:7px;padding:11px}.tech-topic-label{flex:1 1 100%}.tech-topic-nav a{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:11px}}
 
+
+/* Small visual explainers break up the Tech Hub text */
+#page-tech .lesson-visual{margin:16px 0 5px;padding:14px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+#page-tech .visual-caption{display:block;margin-bottom:11px;font-size:10px;font-weight:800;letter-spacing:1.1px;color:var(--muted)}
+#page-tech .visual-browser{max-width:440px;margin:0 auto;border:1px solid rgba(45,212,191,.45);border-radius:10px;overflow:hidden;background:#0b1220}
+#page-tech .visual-browser-bar{display:flex;align-items:center;gap:5px;padding:8px 10px;background:rgba(45,212,191,.12);border-bottom:1px solid rgba(45,212,191,.25)}
+#page-tech .visual-browser-bar i{width:7px;height:7px;border-radius:50%;background:#2dd4bf}
+#page-tech .visual-browser-bar span{margin-left:7px;font-size:10px;color:#99f6e4}
+#page-tech .visual-browser-content{display:grid;gap:9px;padding:17px}
+#page-tech .visual-browser-content strong{font-size:20px;color:#5eead4}
+#page-tech .visual-browser-content>span{font-size:12px;color:#dbeafe}
+#page-tech .visual-browser-button{justify-self:start;padding:6px 10px;border-radius:7px;background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.4)}
+#page-tech .visual-steps{display:flex;align-items:stretch;gap:8px}
+#page-tech .visual-steps>div{display:flex;flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:6px;padding:12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025)}
+#page-tech .visual-steps> b{align-self:center;color:var(--muted);font-size:17px}
+#page-tech .visual-steps small{font-size:9px;font-weight:800;letter-spacing:.6px;color:var(--muted)}
+#page-tech .visual-steps strong{font-size:14px;overflow-wrap:anywhere}
+#page-tech .visual-steps span{font-size:11px;line-height:1.4;color:var(--muted)}
+#page-tech .visual-css .visual-steps>div:first-child strong{color:#93c5fd}
+#page-tech .visual-css .visual-result{border-color:rgba(96,165,250,.4);background:rgba(37,99,235,.1)}
+#page-tech .visual-css .visual-result strong{color:#93c5fd}
+#page-tech .visual-js .visual-steps>div:first-child strong{color:#fcd34d}
+#page-tech .visual-js .visual-result{border-color:rgba(251,191,36,.4);background:rgba(217,119,6,.1)}
+#page-tech .visual-js .visual-result strong{color:#fcd34d}
+#page-tech .visual-html .visual-browser{box-shadow:0 8px 24px rgba(13,148,136,.08)}
+@media(max-width:520px){#page-tech .visual-steps{flex-direction:column}#page-tech .visual-steps>b{transform:rotate(90deg)}#page-tech .visual-steps>div{min-height:68px}}
+
 /* Give each Tech Hub subject its own visual identity */
 #page-tech .lesson-card{position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
 #page-tech .lesson-card h2{letter-spacing:-.25px}
@@ -1000,6 +1027,11 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     <p>HTML uses elements. Most elements have an opening tag and a closing tag. For example:</p>
     <pre class="lesson-code"><code>&lt;p&gt;Hello, VECTRICK!&lt;/p&gt;</code></pre>
     <p><code>&lt;p&gt;</code> starts a paragraph, and <code>&lt;/p&gt;</code> ends it.</p>
+    <div class="lesson-visual visual-html" aria-label="HTML builds the structure of a webpage">
+      <span class="visual-caption">SEE THE STRUCTURE</span>
+      <div class="visual-browser"><div class="visual-browser-bar"><i></i><i></i><i></i><span>my-page.html</span></div><div class="visual-browser-content"><strong>My webpage</strong><span>A paragraph goes here.</span><span class="visual-browser-button">A link or button</span></div></div>
+      <p>HTML places the heading, paragraph and button on the page.</p>
+    </div>
   </div>
   <div class="lesson-card topic-html">
     <span class="tag">LESSON 2 · PAGE STRUCTURE</span>
@@ -1048,6 +1080,10 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   font-size: 18px;
 }</code></pre>
     <p><code>p</code> selects paragraphs. <code>color</code> changes the text colour, while <code>font-size</code> changes its size. Each declaration ends with a semicolon.</p>
+    <div class="lesson-visual visual-css" aria-label="CSS selects an element and changes how it looks">
+      <span class="visual-caption">FROM CODE TO DESIGN</span>
+      <div class="visual-steps"><div><small>1 · SELECT</small><strong>h1</strong><span>Choose the heading</span></div><b>→</b><div><small>2 · STYLE</small><strong>color: purple</strong><span>Set its colour</span></div><b>→</b><div class="visual-result"><small>3 · RESULT</small><strong>My heading</strong><span>The heading changes</span></div></div>
+    </div>
   </div>
   <div class="lesson-card topic-css">
     <span class="tag">CSS LESSON 2 · CONNECT CSS TO HTML</span>
@@ -1103,6 +1139,10 @@ score = score + 10;
 console.log(playerName);
 console.log(score);</code></pre>
     <p><code>const</code> is for a value you do not plan to reassign. <code>let</code> is for a value that may change, such as a game score. Text goes inside quotes.</p>
+    <div class="lesson-visual visual-js" aria-label="JavaScript responds to an action and updates the page">
+      <span class="visual-caption">HOW INTERACTION HAPPENS</span>
+      <div class="visual-steps"><div><small>1 · ACTION</small><strong>Click</strong><span>A visitor taps a button</span></div><b>→</b><div><small>2 · JAVASCRIPT</small><strong>Run code</strong><span>An event listener responds</span></div><b>→</b><div class="visual-result"><small>3 · RESPONSE</small><strong>Hello, player!</strong><span>A message appears</span></div></div>
+    </div>
     <p><strong>Mini task:</strong> Change the player name and starting score, then work out what the final score will be.</p>
   </div>
   <div class="lesson-card topic-js">

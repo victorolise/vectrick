@@ -747,6 +747,11 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 #page-tech .lesson-card.topic-js{border-color:rgba(251,191,36,.38);border-left:4px solid #fbbf24;background:linear-gradient(115deg,rgba(180,83,9,.15),rgba(255,255,255,.025) 58%)}
 #page-tech .topic-js>.tag{color:#fcd34d;border-color:rgba(251,191,36,.45);background:rgba(180,83,9,.18)}
 #page-tech .topic-js .lesson-code{border-color:rgba(251,191,36,.28);background:rgba(82,53,10,.25)}
+#page-tech .js-demo-player{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;padding:13px;border:1px solid rgba(251,191,36,.32);border-radius:12px;background:rgba(82,53,10,.2)}
+#page-tech .js-demo-player>div{flex:1 1 120px;display:flex;flex-direction:column;gap:3px}
+#page-tech .js-demo-player small{font-size:10px;letter-spacing:1px;color:#fcd34d}
+#page-tech .js-demo-player strong{font-size:22px;color:#fff}
+#page-tech .js-playground .lesson-choices{display:flex;flex-wrap:wrap;gap:9px}
 #page-tech .lesson-card.lesson-quiz{box-shadow:0 8px 28px rgba(0,0,0,.13)}
 #page-tech .lesson-card p{line-height:1.75}
 @media(max-width:620px){#page-tech .lesson-card{padding:17px;border-radius:15px}#page-tech .lesson-code{padding:12px;font-size:12px}}
@@ -1174,6 +1179,26 @@ console.log(message);</code></pre>
     <p><code>querySelector</code> finds the button. <code>addEventListener</code> waits for a click and then runs the instructions inside the function.</p>
     <p><strong>Remember:</strong> Put this script after the button in a simple HTML example, or wait until the page has loaded before selecting elements.</p>
   </div>
+  <div class="lesson-card topic-js js-playground" id="js-keyword-playground">
+    <span class="tag">TRY IT · INTERACTIVE DEMO</span>
+    <h2>See all three keywords working together</h2>
+    <p><strong>const</strong> keeps the player's name, <strong>let</strong> stores the score because it changes, and a <strong>function</strong> tells the game what to do when a coin is collected.</p>
+    <div class="js-demo-player">
+      <div><small>PLAYER</small><strong id="jsDemoPlayer">Nova</strong></div>
+      <div><small>COINS COLLECTED</small><strong id="jsDemoScore" aria-live="polite">0</strong></div>
+    </div>
+    <pre class="lesson-code"><code>const playerName = "Nova";
+let score = 0;
+
+function collectCoin() {
+  score = score + 1;
+}</code></pre>
+    <div class="lesson-choices">
+      <button class="btn small" type="button" onclick="demoCollectCoin()">🪙 Collect a coin</button>
+      <button class="btn small secondary" type="button" onclick="resetJsDemo()">↻ Reset demo</button>
+    </div>
+    <p id="jsDemoFeedback" class="muted" aria-live="polite">Tap Collect a coin. Watch the score change while the player name stays the same.</p>
+  </div>
   <div class="lesson-card lesson-quiz topic-js">
     <span class="tag">JAVASCRIPT QUICK CHECK</span>
     <h2>Test what you learned</h2>
@@ -1449,6 +1474,16 @@ function checkCssBasicsAnswer(answer){
     feedback.style.color="";
   }
 }
+let jsDemoScore=0;
+function renderJsDemo(){
+  const score=$("jsDemoScore"),feedback=$("jsDemoFeedback");
+  if(score)score.textContent=String(jsDemoScore);
+  if(feedback)feedback.textContent=jsDemoScore===0
+    ? "Tap Collect a coin. Watch the score change while the player name stays the same."
+    : "Nice! The function ran, and let allowed the score to increase. The const player name stayed Nova.";
+}
+function demoCollectCoin(){jsDemoScore+=1;renderJsDemo()}
+function resetJsDemo(){jsDemoScore=0;renderJsDemo()}
 function checkJsBasicsAnswer(answer){
   const feedback=$("js-quiz-feedback");
   if(!feedback)return;

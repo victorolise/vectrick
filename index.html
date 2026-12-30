@@ -740,6 +740,16 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 @keyframes ownerDeleteRise{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.owner-delete-overlay,.owner-delete-dialog{animation:none}}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Mobile navigation: keep page names visible so the icon-only bar is easier to understand */
+@media(max-width:620px){
+  .sidebar{padding-left:6px;padding-right:6px}
+  .nav{align-items:stretch;gap:5px}
+  .nav button{flex:0 0 68px;width:68px;min-height:58px;height:58px;flex-direction:column;justify-content:center;gap:3px;padding:5px 3px}
+  .nav button .ico{width:25px;height:25px;flex:0 0 25px;font-size:17px}
+  .nav button .nav-text{display:block;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:9px;line-height:1.15}
+}
+
 </style>
 </head>
 <body>
@@ -2745,41 +2755,7 @@ function runLearningPreview(){
     page='<!doctype html><html><head><meta charset="utf-8">'+policy+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:16px;color:#222}</style></head><body>'+code+'</body></html>';
   }else{
     const safeCss=code.replace(/<\/style/gi,"<\\/style");
-    page='<!doctype html><html><head><meta charset="utf-8">'+policy+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;background:#f4f4f8;color:#222}.practice-card{padding:18px;border-radius:12px;background:white;max-width:420px;border:1px solid #ddd}</style><style>'+safeCss+'
-
-/* Mobile navigation: keep page names visible so the icon-only bar is easier to understand */
-@media(max-width:620px){
-  .sidebar{padding-left:6px;padding-right:6px}
-  .nav{align-items:stretch;gap:5px}
-  .nav button{
-    flex:0 0 68px;
-    width:68px;
-    min-height:58px;
-    height:58px;
-    flex-direction:column;
-    justify-content:center;
-    gap:3px;
-    padding:5px 3px;
-  }
-  .nav button .ico{
-    width:25px;
-    height:25px;
-    flex:0 0 25px;
-    font-size:17px;
-  }
-  .nav button .nav-text{
-    display:block;
-    width:100%;
-    max-width:100%;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-    text-align:center;
-    font-size:9px;
-    line-height:1.15;
-  }
-}
-</style></head><body><div class="practice-card"><h1>My CSS practice</h1><p>Change the colours, text and spacing of this sample using your CSS.</p><button>Sample button</button></div></body></html>';
+    page='<!doctype html><html><head><meta charset="utf-8">'+policy+'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:18px;background:#f4f4f8;color:#222}.practice-card{padding:18px;border-radius:12px;background:white;max-width:420px;border:1px solid #ddd}</style><style>'+safeCss+'</style></head><body><div class="practice-card"><h1>My CSS practice</h1><p>Change the colours, text and spacing of this sample using your CSS.</p><button>Sample button</button></div></body></html>';
   }
   frame.srcdoc=page;
   message.textContent="Preview rendered. This shows how your HTML or CSS looks; it does not automatically grade your code.";

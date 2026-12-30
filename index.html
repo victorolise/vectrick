@@ -700,6 +700,22 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .tech-topic-nav a:hover{background:rgba(139,92,246,.2);border-color:#8b5cf6;transform:translateY(-1px)}
 #page-tech .lesson-card[id]{scroll-margin-top:24px}
 @media(max-width:620px){.tech-topic-nav{gap:7px;padding:11px}.tech-topic-label{flex:1 1 100%}.tech-topic-nav a{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:11px}}
+
+/* Give each Tech Hub subject its own visual identity */
+#page-tech .lesson-card{position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+#page-tech .lesson-card h2{letter-spacing:-.25px}
+#page-tech .lesson-card.topic-html{border-color:rgba(45,212,191,.35);border-left:4px solid #2dd4bf;background:linear-gradient(115deg,rgba(13,148,136,.13),rgba(255,255,255,.025) 58%)}
+#page-tech .topic-html>.tag{color:#5eead4;border-color:rgba(45,212,191,.42);background:rgba(13,148,136,.16)}
+#page-tech .topic-html .lesson-code{border-color:rgba(45,212,191,.28);background:rgba(8,65,62,.26)}
+#page-tech .lesson-card.topic-css{border-color:rgba(96,165,250,.38);border-left:4px solid #60a5fa;background:linear-gradient(115deg,rgba(37,99,235,.14),rgba(255,255,255,.025) 58%)}
+#page-tech .topic-css>.tag{color:#93c5fd;border-color:rgba(96,165,250,.45);background:rgba(37,99,235,.17)}
+#page-tech .topic-css .lesson-code{border-color:rgba(96,165,250,.3);background:rgba(20,48,91,.27)}
+#page-tech .lesson-card.topic-js{border-color:rgba(251,191,36,.38);border-left:4px solid #fbbf24;background:linear-gradient(115deg,rgba(180,83,9,.15),rgba(255,255,255,.025) 58%)}
+#page-tech .topic-js>.tag{color:#fcd34d;border-color:rgba(251,191,36,.45);background:rgba(180,83,9,.18)}
+#page-tech .topic-js .lesson-code{border-color:rgba(251,191,36,.28);background:rgba(82,53,10,.25)}
+#page-tech .lesson-card.lesson-quiz{box-shadow:0 8px 28px rgba(0,0,0,.13)}
+#page-tech .lesson-card p{line-height:1.75}
+@media(max-width:620px){#page-tech .lesson-card{padding:17px;border-radius:15px}#page-tech .lesson-code{padding:12px;font-size:12px}}
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">
@@ -970,7 +986,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     <a href="#css-lesson-1">🎨 CSS design</a>
     <a href="#js-lesson-1">⚡ JavaScript</a>
   </nav>
-  <div class="lesson-card" id="html-lesson-1">
+  <div class="lesson-card topic-html" id="html-lesson-1">
     <span class="tag">LESSON 1 · THE BASICS</span>
     <h2>What is HTML?</h2>
     <p>HTML stands for <strong>HyperText Markup Language</strong>. It tells a browser what different parts of a webpage are, such as headings, paragraphs and links.</p>
@@ -978,7 +994,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     <pre class="lesson-code"><code>&lt;p&gt;Hello, VECTRICK!&lt;/p&gt;</code></pre>
     <p><code>&lt;p&gt;</code> starts a paragraph, and <code>&lt;/p&gt;</code> ends it.</p>
   </div>
-  <div class="lesson-card">
+  <div class="lesson-card topic-html">
     <span class="tag">LESSON 2 · PAGE STRUCTURE</span>
     <h2>The basic shape of a webpage</h2>
     <p>A simple HTML page has a document setup, a head for page information, and a body for what visitors see.</p>
@@ -995,7 +1011,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     <p>The browser displays the heading and paragraph from inside the <code>&lt;body&gt;</code>.</p>
   </div>
   <div class="notice" id="techGuestUnlockNotice" style="display:none"><strong>Want to keep learning?</strong> The rest of the Tech Hub lessons are available to registered members. <button class="btn small" type="button" onclick="openVECTRICKSignup()">Sign up to unlock more</button></div>
-  <div class="lesson-card">
+  <div class="lesson-card topic-html">
     <span class="tag">LESSON 3 · TEXT</span>
     <h2>Headings and paragraphs</h2>
     <p>Use heading tags for titles. <code>&lt;h1&gt;</code> is the main heading, while <code>&lt;h2&gt;</code> is a smaller section heading. Use <code>&lt;p&gt;</code> for normal paragraph text.</p>
@@ -1004,7 +1020,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 &lt;p&gt;Welcome to my first website.&lt;/p&gt;</code></pre>
     <p><strong>Mini task:</strong> Imagine a page about your favourite game. What would you use for its main title: a heading or a paragraph?</p>
   </div>
-  <div class="lesson-card lesson-quiz">
+  <div class="lesson-card lesson-quiz topic-html">
     <span class="tag">QUICK CHECK</span>
     <h2>Test what you learned</h2>
     <p>Which HTML tag is normally used for the main heading on a page?</p>
@@ -1015,7 +1031,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     </div>
     <p id="html-quiz-feedback" class="muted" aria-live="polite">Choose an answer to see your result.</p>
   </div>
-  <div class="lesson-card" id="css-lesson-1">
+  <div class="lesson-card topic-css" id="css-lesson-1">
     <span class="tag">CSS LESSON 1 · THE BASICS</span>
     <h2>What is CSS?</h2>
     <p>CSS stands for <strong>Cascading Style Sheets</strong>. HTML gives a page its structure; CSS controls how that page looks, including colours, spacing, borders and layout.</p>
@@ -1026,7 +1042,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 }</code></pre>
     <p><code>p</code> selects paragraphs. <code>color</code> changes the text colour, while <code>font-size</code> changes its size. Each declaration ends with a semicolon.</p>
   </div>
-  <div class="lesson-card">
+  <div class="lesson-card topic-css">
     <span class="tag">CSS LESSON 2 · CONNECT CSS TO HTML</span>
     <h2>Three ways to add CSS</h2>
     <p>The usual beginner-friendly method is an external stylesheet. Create a file named <code>style.css</code>, then connect it inside the HTML page's <code>&lt;head&gt;</code>:</p>
@@ -1043,7 +1059,7 @@ h1 {
 }</code></pre>
     <p>This gives the page a dark background, light text and a purple main heading. Keeping CSS in its own file helps keep a project organised.</p>
   </div>
-  <div class="lesson-card">
+  <div class="lesson-card topic-css">
     <span class="tag">CSS LESSON 3 · SPACING</span>
     <h2>Margin and padding</h2>
     <p>These two properties help make a page easier to read:</p>
@@ -1058,7 +1074,7 @@ h1 {
 }</code></pre>
     <p>Try changing the numbers in your own practice file and notice how the space around the card changes.</p>
   </div>
-  <div class="lesson-card lesson-quiz">
+  <div class="lesson-card lesson-quiz topic-css">
     <span class="tag">CSS QUICK CHECK</span>
     <h2>Test what you learned</h2>
     <p>Which CSS property changes the text colour?</p>
@@ -1069,7 +1085,7 @@ h1 {
     </div>
     <p id="css-quiz-feedback" class="muted" aria-live="polite">Choose an answer to see your result.</p>
   </div>
-  <div class="lesson-card" id="js-lesson-1">
+  <div class="lesson-card topic-js" id="js-lesson-1">
     <span class="tag">JAVASCRIPT LESSON 1 · VARIABLES</span>
     <h2>Store information with variables</h2>
     <p>JavaScript makes webpages interactive. A variable is a named place to keep information so your code can use it later.</p>
@@ -1082,7 +1098,7 @@ console.log(score);</code></pre>
     <p><code>const</code> is for a value you do not plan to reassign. <code>let</code> is for a value that may change, such as a game score. Text goes inside quotes.</p>
     <p><strong>Mini task:</strong> Change the player name and starting score, then work out what the final score will be.</p>
   </div>
-  <div class="lesson-card">
+  <div class="lesson-card topic-js">
     <span class="tag">JAVASCRIPT LESSON 2 · FUNCTIONS</span>
     <h2>Reuse code with functions</h2>
     <p>A function is a named set of instructions. You can run it whenever you need that action.</p>
@@ -1095,7 +1111,7 @@ console.log(message);</code></pre>
     <p><code>name</code> is a parameter: information the function receives. <code>return</code> sends a result back to the code that called the function.</p>
     <p><strong>Mini task:</strong> Call <code>welcomePlayer</code> with a different name and predict the message.</p>
   </div>
-  <div class="lesson-card">
+  <div class="lesson-card topic-js">
     <span class="tag">JAVASCRIPT LESSON 3 · EVENTS</span>
     <h2>Make a button respond to a click</h2>
     <p>Events let JavaScript react when a visitor does something, such as clicking a button.</p>

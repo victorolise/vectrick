@@ -670,6 +670,28 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   .delete-modal-actions,.owner-delete-actions{flex-wrap:wrap}
   .delete-modal-actions button,.owner-delete-actions .btn{flex:1 1 110px}
 }
+
+/* Mobile polish: Community feed and profile layouts */
+@media(max-width:620px){
+  .two-col{grid-template-columns:minmax(0,1fr);gap:12px}
+  .post{padding:13px;border-radius:12px}
+  .post-top{align-items:flex-start;min-width:0}
+  .post-top>div{min-width:0;overflow-wrap:anywhere}
+  .post p{overflow-wrap:anywhere;word-break:normal;line-height:1.55}
+  .post-actions{gap:6px}
+  .post-actions button{min-height:38px;padding:8px 10px}
+  .profile-mini{align-items:flex-start;min-width:0;gap:9px;padding:11px}
+  .profile-mini>div:last-child{min-width:0;overflow-wrap:anywhere}
+  .profile-fields input,.profile-fields textarea{font-size:16px}
+  .community-toolbar{gap:6px}
+  .community-toolbar .filter-chip{min-height:36px;padding:7px 10px}
+}
+@media(max-width:380px){
+  .post-media-grid{grid-template-columns:minmax(0,1fr)}
+  .post-actions button{flex:1 1 auto}
+  .profile-mini{flex-wrap:wrap}
+}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

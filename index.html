@@ -698,6 +698,13 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .tech-topic-label{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-right:4px}
 .tech-topic-nav a{display:inline-flex;align-items:center;min-height:38px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:var(--text);font-size:12px;font-weight:700;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
 .tech-topic-nav a:hover{background:rgba(139,92,246,.2);border-color:#8b5cf6;transform:translateY(-1px)}
+/* Match each jump button to its lesson colour */
+.tech-topic-nav a:nth-of-type(1){color:#5eead4;border-color:rgba(45,212,191,.55);background:rgba(13,148,136,.16)}
+.tech-topic-nav a:nth-of-type(1):hover,.tech-topic-nav a:nth-of-type(1):focus-visible{background:rgba(13,148,136,.3);border-color:#2dd4bf;outline:2px solid rgba(45,212,191,.35);outline-offset:2px}
+.tech-topic-nav a:nth-of-type(2){color:#93c5fd;border-color:rgba(96,165,250,.58);background:rgba(37,99,235,.17)}
+.tech-topic-nav a:nth-of-type(2):hover,.tech-topic-nav a:nth-of-type(2):focus-visible{background:rgba(37,99,235,.3);border-color:#60a5fa;outline:2px solid rgba(96,165,250,.35);outline-offset:2px}
+.tech-topic-nav a:nth-of-type(3){color:#fcd34d;border-color:rgba(251,191,36,.58);background:rgba(217,119,6,.16)}
+.tech-topic-nav a:nth-of-type(3):hover,.tech-topic-nav a:nth-of-type(3):focus-visible{background:rgba(217,119,6,.3);border-color:#fbbf24;outline:2px solid rgba(251,191,36,.35);outline-offset:2px}
 #page-tech .lesson-card[id]{scroll-margin-top:24px}
 @media(max-width:620px){.tech-topic-nav{gap:7px;padding:11px}.tech-topic-label{flex:1 1 100%}.tech-topic-nav a{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:11px}}
 

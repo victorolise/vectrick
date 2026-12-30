@@ -2018,13 +2018,14 @@ function resetNeonReflex(){
   if($("reflexTarget"))$("reflexTarget").hidden=true;
   if($("reflexOverlay")){$("reflexOverlay").hidden=false;$("reflexOverlay").innerHTML='Ready when you are.<br><span>Press Start Challenge to play.</span>'}
   if($("reflexStatus"))$("reflexStatus").textContent=reflexModes[reflexMode].label+" mode · Personal best: "+reflexBestScore+".";
+  if($("reflexDifficulty"))$("reflexDifficulty").disabled=false;
   if($("reflexStart")){$("reflexStart").disabled=false;$("reflexStart").textContent="Start challenge"}
 }
 function startNeonReflex(){
   if(reflexRunning)return;
   resetNeonReflex();reflexRunning=true;
   $("reflexOverlay").hidden=true;$("reflexTarget").hidden=false;
-  $("reflexStart").disabled=true;$("reflexStart").textContent="Challenge running...";
+  $("reflexStart").disabled=true;$("reflexStart").textContent="Challenge running...";$("reflexDifficulty").disabled=true;
   $("reflexStatus").textContent="Go! Hit the glowing target.";
   moveReflexTarget();
   reflexTimer=setInterval(()=>{

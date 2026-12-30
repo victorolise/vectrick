@@ -826,6 +826,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
         <button class="filter-chip" type="button" data-game-filter="Exploration" aria-pressed="false">Exploration</button>
         <button class="filter-chip" type="button" data-game-filter="Multiplayer" aria-pressed="false">Multiplayer</button>
         <button class="filter-chip" type="button" data-game-filter="Saved" aria-pressed="false">★ Saved</button>
+        <button class="filter-chip" type="button" data-game-filter="Recent" aria-pressed="false">↻ Recent</button>
       </div>
     </div>
     <div class="game-library-grid" id="gameLibraryGrid">
@@ -1947,6 +1948,11 @@ const savedGamesKey="vectrick_saved_games";
 function getSavedGames(){try{const value=JSON.parse(localStorage.getItem(savedGamesKey)||"[]");return Array.isArray(value)?value.filter(name=>typeof name==="string"):[]}catch(error){return []}}
 let savedGames=new Set(getSavedGames());
 function saveSavedGames(){try{localStorage.setItem(savedGamesKey,JSON.stringify([...savedGames]))}catch(error){console.warn("Saved games could not be stored in this browser",error)}}
+const recentGamesKey="vectrick_recent_games";
+function getRecentGames(){try{const value=JSON.parse(localStorage.getItem(recentGamesKey)||"[]");return Array.isArray(value)?value.filter(name=>typeof name==="string").slice(0,5):[]}catch(error){return []}}
+let recentGames=getRecentGames();
+function saveRecentGames(){try{localStorage.setItem(recentGamesKey,JSON.stringify(recentGames.slice(0,5)))}catch(error){console.warn("Recent games could not be stored in this browser",error)}}
+function recordRecentGame(name){recentGames=[name,...recentGames.filter(item=>item!==name)].slice(0,5);saveRecentGames();if(activeGameFilter==="Recent")filterGameLibrary()}
 function renderGameSaveButtons(){
   document.querySelectorAll("#gameLibraryGrid .game-library-card").forEach(card=>{
     const info=card.querySelector(".game-library-info"),name=card.dataset.gameName;
@@ -1971,7 +1977,7 @@ function filterGameLibrary(){
   let visible=0;
   cards.forEach(card=>{
     const categories=(card.dataset.gameCategory||"").split(/\s+/);
-    const matchesCategory=activeGameFilter==="All"||(activeGameFilter==="Saved"?savedGames.has(card.dataset.gameName):categories.includes(activeGameFilter));
+    const matchesCategory=activeGameFilter==="All"||(activeGameFilter==="Saved"?savedGames.has(card.dataset.gameName):activeGameFilter==="Recent"?recentGames.includes(card.dataset.gameName):categories.includes(activeGameFilter));
     const haystack=(card.dataset.gameName+" "+card.dataset.gameCategory+" "+card.innerText).toLowerCase();
     const matchesQuery=!query||haystack.includes(query);
     card.hidden=!(matchesCategory&&matchesQuery);
@@ -1979,9 +1985,10 @@ function filterGameLibrary(){
   });
   $("gameLibraryCount").textContent=visible+" "+(visible===1?"game":"games");
   $("gameLibraryEmpty").hidden=visible!==0;
-  if($("gameLibraryEmpty"))$("gameLibraryEmpty").textContent=activeGameFilter==="Saved"?"You haven't saved any games yet. Use ☆ Save game to build your list.":"No games match that search. Try another word or choose All.";
+  if($("gameLibraryEmpty"))$("gameLibraryEmpty").textContent=activeGameFilter==="Saved"?"You haven't saved any games yet. Use ☆ Save game to build your list.":activeGameFilter==="Recent"?"You haven't opened any games from this library yet. Choose a game and press Play to add it here.":"No games match that search. Try another word or choose All.";
 }
 renderGameSaveButtons();
+$("gameLibraryGrid").addEventListener("click",event=>{const link=event.target.closest("a[href]");if(!link)return;const card=link.closest(".game-library-card");if(card?.dataset.gameName)recordRecentGame(card.dataset.gameName)});
 $("gameLibrarySearch").addEventListener("input",filterGameLibrary);
 $("gameLibraryFilters").addEventListener("click",event=>{
   const button=event.target.closest("[data-game-filter]");

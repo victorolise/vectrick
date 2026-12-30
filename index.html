@@ -581,6 +581,65 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 .post-media-frame{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;aspect-ratio:16/9;max-height:260px;overflow:hidden;border-radius:12px;background:rgba(8,10,24,.9);box-sizing:border-box;}
 .post-media-frame img,.post-media-frame video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;}
 @media(max-width:480px){.post-media-grid{grid-template-columns:minmax(0,1fr)}.post-media-frame{max-height:230px}}
+
+/* Keep profile photos inside fixed circular avatar containers */
+#topAvatar{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 35px!important;
+  width:35px!important;
+  min-width:35px!important;
+  max-width:35px!important;
+  height:35px!important;
+  min-height:35px!important;
+  max-height:35px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  line-height:0!important;
+  box-sizing:border-box!important;
+}
+#topAvatar img{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:cover!important;
+  border-radius:50%!important;
+}
+.top-actions{min-width:0;flex-wrap:nowrap}
+.post-avatar-link{display:block!important;flex:0 0 35px!important;width:35px!important;height:35px!important;min-width:35px!important;min-height:35px!important;overflow:hidden!important;border-radius:50%!important}
+.post-avatar-link .avatar{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 35px!important;
+  width:35px!important;
+  min-width:35px!important;
+  max-width:35px!important;
+  height:35px!important;
+  min-height:35px!important;
+  max-height:35px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  line-height:0!important;
+  box-sizing:border-box!important;
+}
+.post-avatar-link .avatar img{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:cover!important;
+  border-radius:50%!important;
+}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">

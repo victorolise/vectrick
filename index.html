@@ -1934,7 +1934,7 @@ function filterGameLibrary(){
   const cards=[...document.querySelectorAll("#gameLibraryGrid .game-library-card")];
   let visible=0;
   cards.forEach(card=>{
-    const categories=(card.dataset.gameCategory||"").split(/\\s+/);
+    const categories=(card.dataset.gameCategory||"").split(/\s+/);
     const matchesCategory=activeGameFilter==="All"||categories.includes(activeGameFilter);
     const haystack=(card.dataset.gameName+" "+card.dataset.gameCategory+" "+card.innerText).toLowerCase();
     const matchesQuery=!query||haystack.includes(query);

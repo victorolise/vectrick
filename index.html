@@ -750,6 +750,24 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   .nav button .nav-text{display:block;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:9px;line-height:1.15}
 }
 
+
+/* Small-screen layout safeguards for forms, headings, and Game Zone score panels */
+@media(max-width:620px){
+  input,select,textarea{max-width:100%;min-width:0}
+  .section-head{align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .section-head>*{min-width:0;max-width:100%}
+  .reflex-heading{align-items:flex-start;flex-wrap:wrap}
+  .reflex-heading>div:first-child{flex:1 1 100%;min-width:0}
+  .reflex-scoreboard{display:flex;align-items:center;justify-content:space-around;gap:8px;flex-wrap:wrap;width:100%;min-width:0;padding:9px}
+  .reflex-scoreboard>span,.reflex-scoreboard>strong,.reflex-scoreboard>small{margin:0}
+  .reflex-scoreboard .reflex-best{border-top:0;border-left:1px solid #8b5cf644;padding:0 0 0 8px}
+  .comment-form{align-items:stretch;flex-wrap:wrap}
+  .comment-input-wrap{flex:1 1 100%;width:100%}
+  .comment-form>.btn{width:100%}
+  #ownerMemberSearch{flex:1 1 100%!important;min-width:0!important;width:100%}
+  #ownerMemberSearchButton{width:100%}
+}
+
 </style>
 </head>
 <body>

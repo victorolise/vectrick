@@ -692,6 +692,14 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   .profile-mini{flex-wrap:wrap}
 }
 
+
+/* Tech Hub topic navigation */
+.tech-topic-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 22px;padding:13px 15px;border:1px solid rgba(139,92,246,.35);border-radius:14px;background:linear-gradient(110deg,rgba(124,58,237,.13),rgba(59,130,246,.08))}
+.tech-topic-label{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-right:4px}
+.tech-topic-nav a{display:inline-flex;align-items:center;min-height:38px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:var(--text);font-size:12px;font-weight:700;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+.tech-topic-nav a:hover{background:rgba(139,92,246,.2);border-color:#8b5cf6;transform:translateY(-1px)}
+#page-tech .lesson-card[id]{scroll-margin-top:24px}
+@media(max-width:620px){.tech-topic-nav{gap:7px;padding:11px}.tech-topic-label{flex:1 1 100%}.tech-topic-nav a{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:11px}}
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">
@@ -956,6 +964,12 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     <p class="muted">HTML gives a webpage its structure. These short lessons introduce the building blocks used to create websites.</p>
     <a class="btn small" href="#html-lesson-1">Start learning ↓</a>
   </div>
+  <nav class="tech-topic-nav" aria-label="Jump to a Tech Hub topic">
+    <span class="tech-topic-label">JUMP TO A TOPIC</span>
+    <a href="#html-lesson-1">🌐 HTML basics</a>
+    <a href="#css-lesson-1">🎨 CSS design</a>
+    <a href="#js-lesson-1">⚡ JavaScript</a>
+  </nav>
   <div class="lesson-card" id="html-lesson-1">
     <span class="tag">LESSON 1 · THE BASICS</span>
     <h2>What is HTML?</h2>
@@ -1055,7 +1069,7 @@ h1 {
     </div>
     <p id="css-quiz-feedback" class="muted" aria-live="polite">Choose an answer to see your result.</p>
   </div>
-  <div class="lesson-card">
+  <div class="lesson-card" id="js-lesson-1">
     <span class="tag">JAVASCRIPT LESSON 1 · VARIABLES</span>
     <h2>Store information with variables</h2>
     <p>JavaScript makes webpages interactive. A variable is a named place to keep information so your code can use it later.</p>

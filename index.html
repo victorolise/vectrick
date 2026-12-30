@@ -642,7 +642,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
 
 
 /* Game library search and category filters */
-.game-library{margin:28px 0}.game-library-tools{display:grid;gap:12px;margin:14px 0 16px}.game-library-search{display:flex;align-items:center;gap:10px;max-width:520px;border:1px solid var(--line);background:#0d0d1c;border-radius:11px;padding:0 13px;color:var(--muted)}.game-library-search span{font-size:22px}.game-library-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:12px 0}.game-library-search input::placeholder{color:#77758f}.game-library-filters{display:flex;gap:8px;flex-wrap:wrap}.game-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-library-card{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#15152a,#0e1020)}.game-library-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#8b5cf633,#38bdf822);font-size:25px}.game-library-info{min-width:0}.game-library-info h3{font-size:15px;margin:8px 0 3px}.game-library-info p{font-size:12px;color:var(--muted);margin:0 0 9px}.game-library-info a{font-size:12px;color:#c4b5fd;font-weight:750;text-decoration:none}.game-library-info a:hover{text-decoration:underline;color:#fff}.game-library-note{font-size:10px;color:var(--muted);margin:12px 0}.game-library-card[hidden]{display:none}
+.game-library{margin:28px 0}.game-library-tools{display:grid;gap:12px;margin:14px 0 16px}.game-library-search{display:flex;align-items:center;gap:10px;max-width:520px;border:1px solid var(--line);background:#0d0d1c;border-radius:11px;padding:0 13px;color:var(--muted)}.game-library-search span{font-size:22px}.game-library-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:12px 0}.game-library-search input::placeholder{color:#77758f}.game-library-filters{display:flex;gap:8px;flex-wrap:wrap}.game-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-library-card{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#15152a,#0e1020)}.game-library-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#8b5cf633,#38bdf822);font-size:25px}.game-library-info{min-width:0}.game-library-info h3{font-size:15px;margin:8px 0 3px}.game-library-info p{font-size:12px;color:var(--muted);margin:0 0 9px}.game-library-info a{font-size:12px;color:#c4b5fd;font-weight:750;text-decoration:none}.game-library-info a:hover{text-decoration:underline;color:#fff}.game-library-note{font-size:10px;color:var(--muted);margin:12px 0}.game-library-card[hidden]{display:none}.game-save-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 10px;border:1px solid #8b5cf655;border-radius:999px;background:#8b5cf618;color:#d8ccff;font:700 11px inherit;cursor:pointer}.game-save-btn:hover{background:#8b5cf633;border-color:#a78bfa}.game-save-btn[aria-pressed="true"]{background:#8b5cf633;border-color:#a78bfa;color:#fff}.game-library-info>a{display:inline-block}
 /* Gaming news and update links */
 .game-news-section{margin:28px 0}.game-news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.game-news-card{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:17px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#15152a,#0e1020)}.game-news-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid #8b5cf644;border-radius:13px;background:linear-gradient(135deg,#8b5cf633,#38bdf822);font-size:23px}.game-news-card>div:last-child{min-width:0}.game-news-card h3{font-size:15px;margin:8px 0 3px}.game-news-card p{font-size:12px;color:var(--muted);margin:0 0 9px}.game-news-card a{font-size:12px;color:#c4b5fd;font-weight:750;text-decoration:none}.game-news-card a:hover{color:#fff;text-decoration:underline}
 /* Dedicated VECTRICK Game Zone */
@@ -825,6 +825,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
         <button class="filter-chip" type="button" data-game-filter="Puzzle" aria-pressed="false">Puzzle</button>
         <button class="filter-chip" type="button" data-game-filter="Exploration" aria-pressed="false">Exploration</button>
         <button class="filter-chip" type="button" data-game-filter="Multiplayer" aria-pressed="false">Multiplayer</button>
+        <button class="filter-chip" type="button" data-game-filter="Saved" aria-pressed="false">★ Saved</button>
       </div>
     </div>
     <div class="game-library-grid" id="gameLibraryGrid">
@@ -1942,6 +1943,27 @@ function getReflexBest(){try{return Math.max(0,Number(localStorage.getItem(refle
 let reflexBestScore=getReflexBest();
 function renderReflexBest(){const el=$("reflexBest");if(el)el.textContent=String(reflexBestScore)}
 renderReflexBest();
+const savedGamesKey="vectrick_saved_games";
+function getSavedGames(){try{const value=JSON.parse(localStorage.getItem(savedGamesKey)||"[]");return Array.isArray(value)?value.filter(name=>typeof name==="string"):[]}catch(error){return []}}
+let savedGames=new Set(getSavedGames());
+function saveSavedGames(){try{localStorage.setItem(savedGamesKey,JSON.stringify([...savedGames]))}catch(error){console.warn("Saved games could not be stored in this browser",error)}}
+function renderGameSaveButtons(){
+  document.querySelectorAll("#gameLibraryGrid .game-library-card").forEach(card=>{
+    const info=card.querySelector(".game-library-info"),name=card.dataset.gameName;
+    if(!info||!name)return;
+    let button=info.querySelector(".game-save-btn");
+    if(!button){button=document.createElement("button");button.type="button";button.className="game-save-btn";button.addEventListener("click",()=>{
+      const game=button.dataset.gameName;
+      if(savedGames.has(game))savedGames.delete(game);else savedGames.add(game);
+      saveSavedGames();renderGameSaveButtons();filterGameLibrary();
+    });info.insertBefore(button,info.querySelector("a"))}
+    button.dataset.gameName=name;
+    const isSaved=savedGames.has(name);
+    button.textContent=isSaved?"★ Saved":"☆ Save game";
+    button.setAttribute("aria-pressed",String(isSaved));
+    button.setAttribute("aria-label",(isSaved?"Remove ":"Save ")+name+(isSaved?" from saved games":" to saved games"));
+  });
+}
 let activeGameFilter="All";
 function filterGameLibrary(){
   const query=($("gameLibrarySearch")?.value||"").trim().toLowerCase();
@@ -1949,7 +1971,7 @@ function filterGameLibrary(){
   let visible=0;
   cards.forEach(card=>{
     const categories=(card.dataset.gameCategory||"").split(/\s+/);
-    const matchesCategory=activeGameFilter==="All"||categories.includes(activeGameFilter);
+    const matchesCategory=activeGameFilter==="All"||(activeGameFilter==="Saved"?savedGames.has(card.dataset.gameName):categories.includes(activeGameFilter));
     const haystack=(card.dataset.gameName+" "+card.dataset.gameCategory+" "+card.innerText).toLowerCase();
     const matchesQuery=!query||haystack.includes(query);
     card.hidden=!(matchesCategory&&matchesQuery);
@@ -1957,7 +1979,9 @@ function filterGameLibrary(){
   });
   $("gameLibraryCount").textContent=visible+" "+(visible===1?"game":"games");
   $("gameLibraryEmpty").hidden=visible!==0;
+  if($("gameLibraryEmpty"))$("gameLibraryEmpty").textContent=activeGameFilter==="Saved"?"You haven't saved any games yet. Use ☆ Save game to build your list.":"No games match that search. Try another word or choose All.";
 }
+renderGameSaveButtons();
 $("gameLibrarySearch").addEventListener("input",filterGameLibrary);
 $("gameLibraryFilters").addEventListener("click",event=>{
   const button=event.target.closest("[data-game-filter]");

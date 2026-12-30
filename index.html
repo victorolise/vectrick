@@ -2036,7 +2036,7 @@ function startNeonReflex(){
       $("reflexTarget").hidden=true;$("reflexOverlay").hidden=false;
       $("reflexOverlay").innerHTML='Time is up!<br><span>You scored '+reflexScoreValue+' points.</span>';
       $("reflexStatus").textContent=reflexModes[reflexMode].label+" round complete! Personal best: "+getReflexBest()+".";
-      $("reflexStart").disabled=false;$("reflexStart").textContent="Play again";
+      $("reflexDifficulty").disabled=false;$("reflexStart").disabled=false;$("reflexStart").textContent="Play again";
     }
   },1000);
 }

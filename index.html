@@ -640,6 +640,13 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   border-radius:50%!important;
 }
 
+
+/* Dedicated VECTRICK Game Zone */
+.game-zone-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;overflow:hidden;margin:22px 0;padding:28px 32px;border:1px solid rgba(139,92,246,.4);border-radius:20px;background:radial-gradient(circle at 82% 25%,rgba(56,189,248,.22),transparent 34%),linear-gradient(120deg,#21183f,#111a32 68%,#10283a)}
+.game-zone-hero>div:first-child{max-width:650px;position:relative;z-index:1}.game-zone-hero h2{font-size:clamp(24px,4vw,36px);margin:9px 0}.game-zone-hero p{max-width:560px;color:#c5c1df;font-size:13px}.game-zone-emblem{font-size:clamp(68px,10vw,116px);filter:drop-shadow(0 0 24px #8b5cf688);padding:12px 35px}
+.game-zone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}.game-feature-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#17172d,#101020);min-width:0}.game-feature-art{min-height:150px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;letter-spacing:1.5px}.game-feature-art span,.game-feature-art small{font-size:10px;font-weight:800;letter-spacing:2px}.game-feature-art strong{font-size:clamp(22px,3vw,32px);line-height:1.02;letter-spacing:-.7px}.bloxd-art{background:radial-gradient(circle at 80% 20%,#38bdf855,transparent 34%),linear-gradient(120deg,#172c45,#211747)}.creator-art{background:radial-gradient(circle at 80% 20%,#d946ef44,transparent 34%),linear-gradient(120deg,#301844,#142b40)}.game-feature-copy{padding:18px}.game-feature-copy h2{font-size:18px;margin:9px 0 4px}.game-feature-copy p{font-size:12px;color:var(--muted);min-height:38px}.reflex-panel{margin:22px 0;padding:22px;background:radial-gradient(ellipse at 95% 0%,rgba(139,92,246,.13),transparent 42%),#111121}.reflex-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}.reflex-heading h2{font-size:24px;margin:5px 0}.reflex-heading p{font-size:12px;margin:4px 0 14px}.reflex-scoreboard{min-width:88px;text-align:center;padding:10px 14px;border:1px solid #8b5cf666;border-radius:13px;background:#8b5cf61a}.reflex-scoreboard span,.reflex-scoreboard small{display:block;color:#c4b5fd;font-size:9px;letter-spacing:1.5px;font-weight:800}.reflex-scoreboard strong{display:block;font-size:27px;line-height:1.3}.reflex-arena{position:relative;min-height:220px;overflow:hidden;border:1px solid #51418b;border-radius:14px;background:radial-gradient(circle at 50% 50%,#1c2040,#090b18 72%);box-shadow:inset 0 0 35px #080812}.reflex-start-overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#eeeaff;font-weight:800;font-size:16px;pointer-events:none}.reflex-start-overlay span{font-size:11px;color:var(--muted);font-weight:500;margin-top:5px}.reflex-target{position:absolute;width:48px;height:48px;border:1px solid #c4b5fd;border-radius:50%;background:radial-gradient(circle,#fff 0%,#67e8f9 18%,#8b5cf6 62%,#4c1d95 100%);color:#fff;font-size:23px;box-shadow:0 0 12px #67e8f9,0 0 30px #8b5cf6;cursor:pointer;transform:translate(-50%,-50%);animation:reflexPulse 1s ease-in-out infinite alternate}.reflex-target[hidden]{display:none}.reflex-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:13px}.reflex-controls p{font-size:11px;max-width:620px;margin:0}.reflex-controls button:disabled{opacity:.6;cursor:default}@keyframes reflexPulse{from{filter:brightness(.9);transform:translate(-50%,-50%) scale(.92)}to{filter:brightness(1.3);transform:translate(-50%,-50%) scale(1.08)}}
+@media(max-width:620px){.game-zone-hero{padding:22px;min-height:200px}.game-zone-emblem{font-size:62px;padding:0}.game-zone-grid{grid-template-columns:1fr}.game-feature-art{min-height:130px}.reflex-panel{padding:15px}.reflex-arena{min-height:190px}.reflex-controls{align-items:stretch;flex-direction:column}.reflex-controls .btn{width:100%}}
+
 </style>
 <div class="delete-modal-backdrop" id="editPostModal" role="dialog" aria-modal="true" aria-labelledby="editPostTitle" aria-describedby="editPostDescription">
   <div class="delete-modal">
@@ -739,6 +746,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   <nav class="nav">
     <button class="active" data-page="home" aria-label="Home" title="Home"><span class="ico">⌂</span><span class="nav-text">Home</span></button>
     <button data-page="discover" aria-label="Discover" title="Discover"><span class="ico">◈</span><span class="nav-text">Discover</span></button>
+    <button data-page="games" aria-label="Game Zone" title="Game Zone"><span class="ico">🎮</span><span class="nav-text">Game Zone</span></button>
     <button data-page="community" aria-label="Community" title="Community"><span class="ico">◉</span><span class="nav-text">Community</span></button>
     <button data-page="tech" aria-label="Tech Hub" title="Tech Hub"><span class="ico">⌘</span><span class="nav-text">Tech Hub</span></button>
     <button data-page="learning" aria-label="Learning Lab" title="Learning Lab"><span class="ico">✎</span><span class="nav-text">Learning Lab</span></button>
@@ -762,7 +770,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   <div class="stat-row"><div class="stat"><strong id="postCount">03</strong><span>COMMUNITY POSTS</span></div><div class="stat"><strong>06</strong><span>PLATFORM SECTIONS</span></div><div class="stat"><strong>∞</strong><span>THINGS TO CREATE</span></div></div>
   <div class="section-head"><h2>Explore the platform</h2><span class="muted">Choose your path</span></div>
   <div class="grid">
-    <div class="tile" onclick="go('discover')" role="button" tabindex="0"><div class="tile-icon">🎮</div><h3>Gaming zone</h3><p>Game guides, ideas and gaming discussions.</p></div>
+    <div class="tile" onclick="go('games')" role="button" tabindex="0"><div class="tile-icon">🎮</div><h3>Gaming zone</h3><p>Play mini-games, discover featured games and share gaming ideas.</p></div>
     <div class="tile" onclick="go('community')" role="button" tabindex="0"><div class="tile-icon">💬</div><h3>Community</h3><p>Share thoughts and join conversations.</p></div>
     <div class="tile" onclick="go('tech')" role="button" tabindex="0"><div class="tile-icon">💻</div><h3>Tech Hub</h3><p>Learn coding and explore projects.</p></div>
   </div>
@@ -775,7 +783,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
   <h1>Find your next <span class="gradient">obsession.</span></h1>
   <p class="muted">Explore gaming, creator ideas and technology. Choose a topic to jump into the right part of VECTRICK.</p>
   <div class="grid" style="margin-top:22px">
-    <div class="tile"><div class="tile-icon">🕹️</div><span class="tag">GAMING</span><h3>Gaming guides</h3><p>Share tips, ask questions and discover strategies with other community members.</p><button class="btn small" type="button" data-discover-page="community">Explore community →</button></div>
+    <div class="tile"><div class="tile-icon">🕹️</div><span class="tag">GAMING</span><h3>Gaming guides</h3><p>Share tips, ask questions and discover strategies with other community members.</p><button class="btn small" type="button" data-discover-page="games">Enter Game Zone →</button></div>
     <div class="tile"><div class="tile-icon">🌌</div><span class="tag">CREATION</span><h3>World building</h3><p>Share map ideas, mini-games and interactive experiences with creators.</p><button class="btn small" type="button" data-discover-page="community">Meet creators →</button></div>
     <div class="tile"><div class="tile-icon">⚡</div><span class="tag">TECH</span><h3>What's next in tech</h3><p>Start learning web development and explore digital creativity.</p><button class="btn small" type="button" data-discover-page="tech">Open Tech Hub →</button></div>
     <div class="tile"><div class="tile-icon">🎨</div><span class="tag">DESIGN</span><h3>Design lab</h3><p>Explore the foundations of building and styling modern websites.</p><button class="btn small" type="button" data-discover-page="tech">Learn the basics →</button></div>
@@ -783,6 +791,36 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-
     <div class="tile"><div class="tile-icon">🌍</div><span class="tag">COMMUNITY</span><h3>Creator spotlight</h3><p>Discover what people are discussing and share your own creative work.</p><button class="btn small" type="button" data-discover-page="community">View community →</button></div>
   </div>
   <div class="notice">More Discover content, including featured guides and creator spotlights, can be added as the VECTRICK community grows.</div>
+</section>
+<section class="page" id="page-games">
+  <div class="eyebrow">VECTRICK ARCADE · PLAY & EXPLORE</div>
+  <h1>Enter the <span class="gradient">Game Zone.</span></h1>
+  <p class="muted">Discover games, test your reflexes, share world ideas and find your next challenge.</p>
+  <div class="game-zone-hero">
+    <div><span class="tag">WELCOME TO THE ARENA</span><h2>Play. Explore. Create.</h2><p>From quick arcade challenges to the worlds you build with friends, this is your gaming home inside VECTRICK.</p><button class="btn" type="button" onclick="document.getElementById('neon-reflex').scrollIntoView({behavior:'smooth',block:'center'})">Play the arcade challenge ↓</button></div>
+    <div class="game-zone-emblem" aria-hidden="true">🎮</div>
+  </div>
+  <div class="game-zone-grid">
+    <article class="game-feature-card">
+      <div class="game-feature-art bloxd-art"><span>BLOCK WORLDS</span><strong>BUILD YOUR<br>OWN ADVENTURE</strong><small>EXPLORE · CREATE · PLAY</small></div>
+      <div class="game-feature-copy"><span class="tag">FEATURED GAME</span><h2>Bloxd.io</h2><p>Explore creative worlds, parkour challenges and multiplayer game modes.</p><a class="btn small" href="https://bloxd.io/" target="_blank" rel="noopener noreferrer">Open Bloxd.io ↗</a></div>
+    </article>
+    <article class="game-feature-card">
+      <div class="game-feature-art creator-art"><span>CREATOR MODE</span><strong>YOUR IDEA.<br>YOUR WORLD.</strong><small>DESIGN · BUILD · SHARE</small></div>
+      <div class="game-feature-copy"><span class="tag">WORLD BUILDING</span><h2>Share your next world</h2><p>Got an idea for a parkour map, mini-game or a new game mode? Share it with the VECTRICK community.</p><button class="btn small secondary" type="button" onclick="go('community')">Share an idea →</button></div>
+    </article>
+  </div>
+  <section class="panel reflex-panel" id="neon-reflex">
+    <div class="reflex-heading"><div><span class="eyebrow">VECTRICK ARCADE · MINI-GAME 01</span><h2>Neon Reflex</h2><p class="muted">Tap the glowing target as many times as you can before the 20-second round ends.</p></div><div class="reflex-scoreboard"><span>SCORE</span><strong id="reflexScore">0</strong><small><span id="reflexTime">20</span>s LEFT</small></div></div>
+    <div class="reflex-arena" id="reflexArena"><div class="reflex-start-overlay" id="reflexOverlay">Ready when you are.<br><span>Press Start Challenge to play.</span></div><button class="reflex-target" id="reflexTarget" type="button" aria-label="Hit the glowing target" hidden>✦</button></div>
+    <div class="reflex-controls"><p id="reflexStatus" class="muted" aria-live="polite">Your best score is the score you can beat next time. No leaderboard — just you versus your last run.</p><button class="btn" id="reflexStart" type="button">Start challenge</button></div>
+  </section>
+  <div class="section-head"><h2>Make the Game Zone yours</h2><span class="muted">Pick your next move</span></div>
+  <div class="grid">
+    <div class="tile"><div class="tile-icon">🧱</div><h3>Build a world</h3><p>Turn a simple idea into a parkour course, arena or creative map.</p><button class="btn small secondary" type="button" onclick="go('community')">Share a world idea</button></div>
+    <div class="tile"><div class="tile-icon">🤝</div><h3>Find your players</h3><p>Meet other members, discuss games and exchange helpful tips.</p><button class="btn small secondary" type="button" onclick="go('community')">Visit community</button></div>
+    <div class="tile"><div class="tile-icon">💡</div><h3>Suggest a game</h3><p>Tell the community which game or feature VECTRICK should explore next.</p><button class="btn small secondary" type="button" onclick="go('community')">Post a suggestion</button></div>
+  </div>
 </section>
 <section class="page" id="page-community">
   <div class="eyebrow">THE COMMUNITY</div><h1>Ideas are better <span class="gradient">together.</span></h1><p class="muted">Share a thought, ask a question or show what you're building.</p>
@@ -1858,14 +1896,56 @@ async function updateOwnerDashboardBadges(){
     }
   }catch(error){console.warn("Owner dashboard notification badges could not be refreshed",error)}
 }
-function go(page){if((page==="community"||page==="saved")&&!currentUser){toast("Create a free account or sign in to access this section.");openAuth();return}if(page==="owner-messages"&&(!currentUser||isFounderAccount||!memberOwnerConversation)){toast("Private owner messages appear only after the founder contacts you.");page="home"}const isFounder=!!currentUser&&isFounderAccount;if(page==="learning"&&!currentUser)toast("Create a free account to use the Learning Lab.");if(page==="owner"&&!isFounder){page="home";toast("The Owner dashboard is only available to the founder account.");}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=$("page-"+page);if(target)target.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="learning")loadLearningEntries();if(page==="community")loadPosts();if(page==="saved")loadSavedPosts();if(page==="profile")loadMyProfile();if(page==="owner-messages"){const panel=$("memberOwnerChatPanel");if(panel)panel.innerHTML='<div class="empty">Loading your private conversation...</div>';loadMemberOwnerConversation()}if(page==="owner"){setOwnerDashboardSection("overview");loadOwnerStats();loadOwnerConversations();loadOwnerReports();loadOwnerWarnings();updateOwnerDashboardBadges();if(ownerStatsInterval)clearInterval(ownerStatsInterval);ownerStatsInterval=setInterval(()=>{if(document.getElementById("page-owner")?.classList.contains("active")){loadOwnerStats();updateOwnerDashboardBadges();if(document.querySelector("#page-owner [data-owner-panel=updates]:not([hidden])"))loadOwnerUpdates()}},30000)}else if(ownerStatsInterval){clearInterval(ownerStatsInterval);ownerStatsInterval=null}if(page==="profile")loadMemberWarnings();if(page==="owner-messages")loadMemberOwnerChat();if(ownerMessageInterval)clearInterval(ownerMessageInterval);if(currentUser)ownerMessageInterval=setInterval(()=>{if(isFounderAccount){if($("page-owner")?.classList.contains("active")){loadOwnerConversations();updateOwnerDashboardBadges()}}else loadMemberOwnerConversation()},10000)}
+
+let reflexTimer=null,reflexRunning=false,reflexScoreValue=0,reflexSeconds=20;
+function moveReflexTarget(){
+  const arena=$("reflexArena"),target=$("reflexTarget");
+  if(!arena||!target)return;
+  target.style.left=(10+Math.random()*80)+"%";
+  target.style.top=(16+Math.random()*68)+"%";
+}
+function resetNeonReflex(){
+  if(reflexTimer){clearInterval(reflexTimer);reflexTimer=null}
+  reflexRunning=false;reflexScoreValue=0;reflexSeconds=20;
+  if($("reflexScore"))$("reflexScore").textContent="0";
+  if($("reflexTime"))$("reflexTime").textContent="20";
+  if($("reflexTarget"))$("reflexTarget").hidden=true;
+  if($("reflexOverlay")){$("reflexOverlay").hidden=false;$("reflexOverlay").innerHTML='Ready when you are.<br><span>Press Start Challenge to play.</span>'}
+  if($("reflexStatus"))$("reflexStatus").textContent="Your best score is the score you can beat next time. No leaderboard — just you versus your last run.";
+  if($("reflexStart")){$("reflexStart").disabled=false;$("reflexStart").textContent="Start challenge"}
+}
+function startNeonReflex(){
+  if(reflexRunning)return;
+  resetNeonReflex();reflexRunning=true;
+  $("reflexOverlay").hidden=true;$("reflexTarget").hidden=false;
+  $("reflexStart").disabled=true;$("reflexStart").textContent="Challenge running...";
+  $("reflexStatus").textContent="Go! Hit the glowing target.";
+  moveReflexTarget();
+  reflexTimer=setInterval(()=>{
+    reflexSeconds--; $("reflexTime").textContent=String(reflexSeconds);
+    if(reflexSeconds<=0){
+      clearInterval(reflexTimer);reflexTimer=null;reflexRunning=false;
+      $("reflexTarget").hidden=true;$("reflexOverlay").hidden=false;
+      $("reflexOverlay").innerHTML='Time is up!<br><span>You scored '+reflexScoreValue+' points.</span>';
+      $("reflexStatus").textContent="Round complete. Try again and see if you can beat "+reflexScoreValue+".";
+      $("reflexStart").disabled=false;$("reflexStart").textContent="Play again";
+    }
+  },1000);
+}
+$("reflexStart").addEventListener("click",startNeonReflex);
+$("reflexTarget").addEventListener("click",()=>{
+  if(!reflexRunning)return;
+  reflexScoreValue++;$("reflexScore").textContent=String(reflexScoreValue);moveReflexTarget();
+});
+
+function go(page){if((page==="community"||page==="saved")&&!currentUser){toast("Create a free account or sign in to access this section.");openAuth();return}if(page==="owner-messages"&&(!currentUser||isFounderAccount||!memberOwnerConversation)){toast("Private owner messages appear only after the founder contacts you.");page="home"}const isFounder=!!currentUser&&isFounderAccount;if(page==="learning"&&!currentUser)toast("Create a free account to use the Learning Lab.");if(page==="owner"&&!isFounder){page="home";toast("The Owner dashboard is only available to the founder account.");}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const target=$("page-"+page);if(target)target.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="learning")loadLearningEntries();if(page==="games")resetNeonReflex();if(page==="community")loadPosts();if(page==="saved")loadSavedPosts();if(page==="profile")loadMyProfile();if(page==="owner-messages"){const panel=$("memberOwnerChatPanel");if(panel)panel.innerHTML='<div class="empty">Loading your private conversation...</div>';loadMemberOwnerConversation()}if(page==="owner"){setOwnerDashboardSection("overview");loadOwnerStats();loadOwnerConversations();loadOwnerReports();loadOwnerWarnings();updateOwnerDashboardBadges();if(ownerStatsInterval)clearInterval(ownerStatsInterval);ownerStatsInterval=setInterval(()=>{if(document.getElementById("page-owner")?.classList.contains("active")){loadOwnerStats();updateOwnerDashboardBadges();if(document.querySelector("#page-owner [data-owner-panel=updates]:not([hidden])"))loadOwnerUpdates()}},30000)}else if(ownerStatsInterval){clearInterval(ownerStatsInterval);ownerStatsInterval=null}if(page==="profile")loadMemberWarnings();if(page==="owner-messages")loadMemberOwnerChat();if(ownerMessageInterval)clearInterval(ownerMessageInterval);if(currentUser)ownerMessageInterval=setInterval(()=>{if(isFounderAccount){if($("page-owner")?.classList.contains("active")){loadOwnerConversations();updateOwnerDashboardBadges()}}else loadMemberOwnerConversation()},10000)}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.addEventListener("click",event=>{
   const discoverButton=event.target.closest("[data-discover-page]");
   if(!discoverButton)return;
   event.preventDefault();
   const destination=discoverButton.getAttribute("data-discover-page");
-  if(destination==="community"||destination==="tech")go(destination);
+  if(destination==="community"||destination==="tech"||destination==="games")go(destination);
 });
 
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}

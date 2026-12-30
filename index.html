@@ -1174,6 +1174,17 @@ console.log(message);</code></pre>
     <p><code>querySelector</code> finds the button. <code>addEventListener</code> waits for a click and then runs the instructions inside the function.</p>
     <p><strong>Remember:</strong> Put this script after the button in a simple HTML example, or wait until the page has loaded before selecting elements.</p>
   </div>
+  <div class="lesson-card lesson-quiz topic-js">
+    <span class="tag">JAVASCRIPT QUICK CHECK</span>
+    <h2>Test what you learned</h2>
+    <p>Which keyword should you use for a game score that changes while someone plays?</p>
+    <div class="lesson-choices">
+      <button class="btn small secondary" type="button" onclick="checkJsBasicsAnswer('const')">const</button>
+      <button class="btn small secondary" type="button" onclick="checkJsBasicsAnswer('let')">let</button>
+      <button class="btn small secondary" type="button" onclick="checkJsBasicsAnswer('function')">function</button>
+    </div>
+    <p id="js-quiz-feedback" class="muted" aria-live="polite">Choose an answer to see your result.</p>
+  </div>
   <h2>What's coming next?</h2>
   <div class="grid">
     <div class="tile"><div class="tile-icon">🎨</div><h3>CSS design</h3><p>Learn colours, spacing, layouts and responsive design.</p><span class="tag">LESSONS ADDED ABOVE</span></div>
@@ -1435,6 +1446,17 @@ function checkCssBasicsAnswer(answer){
     feedback.style.color="#69d99b";
   }else{
     feedback.textContent="Not quite. Hint: think of the CSS property named after the thing you want to change. Try again!";
+    feedback.style.color="";
+  }
+}
+function checkJsBasicsAnswer(answer){
+  const feedback=$("js-quiz-feedback");
+  if(!feedback)return;
+  if(answer==="let"){
+    feedback.textContent="Correct! let is used when a value may change, such as a game score.";
+    feedback.style.color="#69d99b";
+  }else{
+    feedback.textContent="Not quite. Hint: choose the keyword used for values that can be updated. Try again!";
     feedback.style.color="";
   }
 }
